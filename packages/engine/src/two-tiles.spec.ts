@@ -231,6 +231,7 @@ test("§15 twoTiles: before deadDrawsReplaced, a tile made dead by the first til
 		options: TWO_TILES,
 	});
 	delete state.options.deadDrawsReplaced;
+	delete state.options.twoTilesEndDraw;
 	assert.deepEqual(placeable(state), ["11A", "2B"]);
 	play(state, 0, place("11A"));
 	assert.equal(state.phase, "buy");
@@ -252,6 +253,67 @@ test("§15 twoTiles: before deadDrawsReplaced, a tile made dead by the first til
 		{ type: "discarded", seat: 0, tiles: [t("2B")] },
 	]);
 	assert.ok(!state.seats[0]!.hand.includes(t("2B")));
+});
+
+/** Two safe chains, so 2B would merge them and is dead from the start. */
+const SAFE_PAIR = { ...chainAt("tower", row("A", 1, 11)), ...chainAt("continental", row("C", 1, 11)) };
+
+test("§4.1 twoTiles: a tile dead at the start of the turn stays in hand until the end-of-turn draw", () => {
+	const state = scenario({
+		board: SAFE_PAIR,
+		hands: [["2B", "5E", "9G"], ["12E"], ["12G"]],
+		poolTop: ["7I", "8I"],
+		poolOnly: true,
+		options: TWO_TILES,
+	});
+	assert.equal(state.options.twoTilesEndDraw, true);
+	assert.deepEqual(state.log, [{ type: "turn", seat: 0 }], "nothing is discarded or drawn at the start");
+	assert.deepEqual(placeable(state), ["5E", "9G"]);
+	play(state, 0, place("5E"));
+	play(state, 0, place("9G"));
+	play(state, 0, buy);
+	assert.deepEqual(entries(state, "discarded"), [{ type: "discarded", seat: 0, tiles: [t("2B")] }]);
+	assert.deepEqual(entries(state, "drew"), [{ type: "drew", seat: 0, count: 2 }]);
+	assert.deepEqual(state.seats[0]!.hand, [t("7I"), t("8I")]);
+});
+
+test("§4.1 twoTiles: games created before twoTilesEndDraw also replace dead tiles at the start", () => {
+	const state = scenario({
+		board: SAFE_PAIR,
+		hands: [["5E", "9G"], ["2B", "12E"], ["12G"]],
+		poolTop: ["7I", "8I", "9I"],
+		poolOnly: true,
+		options: TWO_TILES,
+	});
+	delete state.options.twoTilesEndDraw;
+	assert.equal("twoTilesEndDraw" in normalizeOptions(3, TWO_TILES, { twoTiles: true }).options, false);
+	assert.equal(normalizeOptions(3, TWO_TILES, { twoTiles: true, twoTilesEndDraw: true }).options.twoTilesEndDraw, true);
+	assert.equal("twoTilesEndDraw" in normalizeOptions(3, {}).options, false);
+	play(state, 0, place("5E"));
+	play(state, 0, place("9G"));
+	play(state, 0, buy);
+	assert.equal(state.activeSeat, 1);
+	const turn = state.log.map((entry) => entry.type).lastIndexOf("turn");
+	assert.deepEqual(state.log.slice(turn, turn + 2), [
+		{ type: "turn", seat: 1 },
+		{ type: "discarded", seat: 1, tiles: [t("2B")] },
+	]);
+});
+
+test("§17.3 1962 with twoTiles keeps dead tiles in hand at the start and the end of the turn", () => {
+	const state = scenario({
+		board: SAFE_PAIR,
+		hands: [["2B", "5E", "9G"], ["12E"], ["12G"]],
+		poolTop: ["7I", "8I"],
+		poolOnly: true,
+		options: { ...TWO_TILES, edition: "1962" },
+	});
+	assert.deepEqual(placeable(state), ["5E", "9G"]);
+	play(state, 0, place("5E"));
+	play(state, 0, place("9G"));
+	play(state, 0, buy);
+	assert.equal(entries(state, "discarded").length, 0);
+	assert.ok(state.seats[0]!.hand.includes(t("2B")));
 });
 
 test("§15 twoTiles: the end may be announced between the two tiles once a condition holds", () => {

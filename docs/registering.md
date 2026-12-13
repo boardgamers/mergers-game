@@ -207,6 +207,10 @@ declaration alone renders a control without implementing the rule.
    BGS hides (it cannot grey out) an unavailable control and drops its value. Select items take
    `requiredOption` too; when the chosen item becomes unavailable, the form falls back to the
    default if available, else the first available item, as `endSize` does for the large board.
+   Avoid conditions that add or remove a whole select control: when two-player mode carried
+   `requiredPlayers: [2]` (9 December 2026), the BGS form showed the following selects under
+   the wrong labels for players above 2, so it was removed. Conditional checkboxes and
+   select items worked.
 4. Update the affected viewer controls and add the key to the explicit query-parameter
    lists in [dev.ts](../packages/viewer/src/dev.ts). Local `?stockSwap=3` works because that
    parser forwards it; arbitrary new query parameters are not forwarded automatically.

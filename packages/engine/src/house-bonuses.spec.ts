@@ -101,6 +101,37 @@ test("§8 large boards: chains of 51 or more cost $100 more, and the game ends a
 		);
 	}
 	assert.equal(normalizeOptions(4, { endSize: "31" }).options.endSize, 31);
+	assert.equal(normalizeOptions(4, { endSize: "toString" }).ignored[0]?.reason, "unknown value");
+});
+
+test("§8 large boards may also end at 41 or 31, through their own setup items", () => {
+	for (const [endSize, end] of [
+		["large41", 41],
+		["large31", 31],
+	] as const) {
+		const large = normalizeOptions(6, { boardSize: "large", endSize });
+		assert.equal(large.options.endSize, end);
+		assert.equal(large.options.bracket51, true);
+		assert.deepEqual(large.ignored, []);
+		for (const boardSize of [undefined, "small"]) {
+			const other = normalizeOptions(4, { boardSize, endSize });
+			assert.equal(other.options.endSize, boardSize === "small" ? 31 : 41);
+			assert.deepEqual(
+				other.ignored.map((entry) => entry.reason),
+				["only applies to the large board"]
+			);
+		}
+		const legacy = normalizeOptions(6, { boardSize: "large", endSize }, { boardSize: "large", endSize: 50 });
+		assert.equal(legacy.options.endSize, 50);
+	}
+	// Plain 41 and 31 kept the large board at 51 when the bracket arrived, so they still do.
+	assert.equal(normalizeOptions(6, { boardSize: "large", endSize: "31" }).options.endSize, 51);
+	let state = initGame(5, { boardSize: "large", endSize: "large31", autoEnd: true }, "large-31");
+	for (let turn = 0; turn < 400 && !state.ended; turn++) {
+		state = wrapper.moveAI(state, wrapper.currentPlayer(state)!);
+	}
+	assert.equal(state.options.endSize, 31);
+	assert.deepEqual(wrapper.replay(state), state);
 });
 
 test("§8 large-board games created before the 51+ bracket keep ending at 50 and replay exactly", () => {

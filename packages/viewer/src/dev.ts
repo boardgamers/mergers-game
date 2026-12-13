@@ -2,7 +2,7 @@
 // random moves on request, and lets you view the game as any player or as a spectator.
 // URL parameters: players=2..6, seed=..., view=N, hotseat=0, theme=light|dark, locale=de, and any game option, e.g. publicHoldings=1,
 // holdingsVisibility=cash|cashAndShareCount|public, twoPlayerMode=fourHands, teamPlay=1, autoEnd=1, endSize=31, twoTiles=1, handSize=12,
-// freeMergerOrder=1, disposalOrder=shares, tertiaryBonus=1, boardSize=large (ends at endSize=51). For reproducible screenshots: moves=N plays N random moves,
+// freeMergerOrder=1, disposalOrder=shares, tertiaryBonus=1, boardSize=large (ends at 51, or endSize=large41|large31). For reproducible screenshots: moves=N plays N random moves,
 // merger=1 then plays on to the next merger decision, summary=1 plays to the end and opens the endgame
 // summary, bar=0 hides this toolbar. Bots: bots=1,2 (player numbers) or bots=others, bot=simple for the
 // faster heuristic instead of the search bot BGS uses, botDelay=ms between bot turns (default 700).

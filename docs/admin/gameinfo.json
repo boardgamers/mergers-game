@@ -79,7 +79,6 @@
 			"label": "Two-player mode",
 			"type": "select",
 			"default": "bank",
-			"requiredPlayers": [2],
 			"items": [
 				{
 					"name": "bank",
@@ -165,7 +164,23 @@
 				},
 				{
 					"name": "51",
-					"label": "51 tiles (large board)",
+					"label": "51 tiles (standard for the large board)",
+					"requiredOption": {
+						"name": "boardSize",
+						"value": "large"
+					}
+				},
+				{
+					"name": "large41",
+					"label": "41 tiles (shorter game)",
+					"requiredOption": {
+						"name": "boardSize",
+						"value": "large"
+					}
+				},
+				{
+					"name": "large31",
+					"label": "31 tiles (shortest game)",
 					"requiredOption": {
 						"name": "boardSize",
 						"value": "large"

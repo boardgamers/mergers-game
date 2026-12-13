@@ -1,7 +1,36 @@
-# Acquire — 9 December 2026
+# Acquire — 13 December 2026
 
-BGS registration: `acquire`, version `1`. Release artifacts: engine `0.0.15`, viewer `0.0.26`.
+BGS registration: `acquire`, version `1`. Release artifacts: engine `0.0.17`, viewer `0.0.26`.
 Source: <https://github.com/boardgamers/mergers-game>. The live game is public; preserve its current visibility when updating.
+
+## Two-tile dead tiles at the end of the turn (13 December 2026)
+
+- Engine `0.0.17` only. New two-tile games replace dead tiles only at the end of the turn,
+  with the draw, like one-tile games: a tile dead when the turn starts stays in hand, unplayable
+  (rules.md §4.1). This also fixes the 1962 edition with two tiles, which discarded dead tiles at
+  the start of each turn although 1962 keeps them in hand (§17.3). New two-tile games record
+  `twoTilesEndDraw`; two-tile games logged before also replace dead tiles at the start of the
+  turn, and replay exactly. The English CMS rules no longer mention a start-of-turn swap.
+- `pnpm check` passed (343 engine and 78 viewer tests). Published source commit `6175314`:
+  engine `0.0.17` (hosted archive matches the local tarball; public, BGS version `1`; viewer
+  stays `0.0.26`; setup options unchanged), then the English CMS rules, after checking the live
+  page matched the previous release. Host activation was not checked. Snapshots are ignored
+  under `release/publish/20261213-070843-6175314/`.
+
+## Shorter endings on the large board (9 December 2026)
+
+- Engine `0.0.16` only. The large board ends at 51 by default and may now end at 41 or 31,
+  through new `endSize` items `large41` and `large31` (rules.md §15). Separate item names
+  keep the form switching to 51 when the large board is chosen, and leave plain `41` and
+  `31`, which large-board games created with engine `0.0.15` ignored, replaying unchanged.
+  Large-board games from before the 51+ bracket ignore the new items.
+- `pnpm check` passed (340 engine and 78 viewer tests). Published source commit `dc81bb5`:
+  engine `0.0.16` (hosted archive matches the local tarball; viewer stays `0.0.26`), then,
+  about 90 seconds later, the new `endSize` items merged into the live options (no other field
+  changed; public, BGS version `1`) and the English CMS rules updated. The live form offers 41
+  and 31 on classic and small boards and switches to 51, with 41 and 31 as alternatives, on the
+  large board. Host activation was not checked. Snapshots are ignored under
+  `release/publish/20261209-205719-dc81bb5/`.
 
 ## Third bonus, large-board 51+ bracket and setup fixes (9 December 2026)
 
@@ -14,8 +43,8 @@ Source: <https://github.com/boardgamers/mergers-game>. The live game is public; 
   replay exactly.
 - The post-game summary counts third bonuses and third places (also correcting 2016 games), and
   works out tie losses from each place's amount.
-- Setup metadata: the third-bonus checkbox is hidden for the 2016 edition; two-player mode shows
-  only for two players and team play only for four; the large board offers only the 51-tile end;
+- Setup metadata: the third-bonus checkbox is hidden for the 2016 edition; team play shows only for
+  four players; the large board offers only the 51-tile end;
   labels use a typographic apostrophe, since BGS showed `Lloyd&#39;s`. BGS hides unavailable
   controls; it cannot grey them out. Bot valuations include third bonuses, but bot strategy is
   not tuned for them.
@@ -31,6 +60,11 @@ Source: <https://github.com/boardgamers/mergers-game>. The live game is public; 
   two-player mode only for 2, only the 51 end on the large board and no third-bonus checkbox
   under the 2016 edition. Host activation of the engine was not checked. Snapshots are ignored
   under `release/publish/20261209-204135-28cecf2/`.
+- Hotfix the same day: with two-player mode limited to 2 players, the live form showed the
+  selects below it under the wrong labels once more than 2 players were chosen. The
+  `requiredPlayers` condition was removed from the live two-player mode declaration (and from
+  `gameinfo.json`); the engine still ignores the mode outside 2 players. Team play keeps its
+  4-player condition.
 
 ## Faster bots with memory (2 December 2026)
 

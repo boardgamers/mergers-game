@@ -74,8 +74,11 @@ they cannot buy anything.
 
 With `twoTiles` enabled (§15), each turn places two tiles:
 
-1. At the start of the turn, the active seat discards its permanently unplayable tiles
-   (§5.2) and draws replacements. They are not replaced at the end of the turn.
+1. Dead tiles are replaced only at the end of the turn, with the draw (§5.3): a tile that
+   is permanently unplayable (§5.2) when the turn starts stays in hand and cannot be placed.
+   Under the 1962 edition they stay in hand for good (§17.3). **[DECISION]** Two-tile games
+   created before this rule (init options without `twoTilesEndDraw`) also discard dead tiles
+   and draw replacements at the start of the turn, in every edition, also when replayed.
 2. Place the first tile and resolve everything it causes, including a full merger with
    every player's disposal decisions and, in two-player bank mode, the bank's tiles
    (§12.1.4), before the second tile.
@@ -460,7 +463,7 @@ switches on one engine, not as separate code paths. Defaults reproduce the stand
 | `limitedLog` | true / false | false | The log shows only the current turn and the round before it until the game ends (house rule). See §13. |
 | `freeMergerOrder` | true / false | false | The mergermaker chooses the order in which all defunct chains are resolved, regardless of size (house rule). See §7.2. |
 | `disposalOrder` | `turn` / `shares` | `turn` | `shares`: merger stock decisions go largest holding first, ties clockwise from the mergermaker (house rule). See §7.2. |
-| `endSize` | 41 / 31 / 51 | 41 | The chain size that triggers the end condition in §11.1. Setting 31 gives a shorter game (house rule). Does not change the safe size (11) or the price table. 41 and 31 only apply to the classic board; 51 is the large board's end size and its only choice in setup. The small board ends at 31. |
+| `endSize` | 41 / 31 / 51 / `large41` / `large31` | 41 (51 on the large board) | The chain size that triggers the end condition in §11.1. Setting 31 gives a shorter game (house rule). Does not change the safe size (11) or the price table. 41 and 31 only apply to the classic board. The large board ends at 51 by default; `large41` and `large31` end it at 41 or 31 instead (separate values, so the setup form switches to 51 when the large board is chosen; plain 41 and 31 leave a large board at 51, as they did when the 51+ bracket arrived). The large-board values are ignored on other boards and in large-board games created before the 51+ bracket. The small board ends at 31. |
 | `tertiaryBonus` | true / false | false | A third bonus of 2.5× the share price for the third-largest holder (house rule). See §10.1. Ignored by the 2016 edition. |
 | `edition` | `classic` / `lloyds` / `2016` / `1962` | `classic` | The rule edition (§17). `classic` is the 1976 rules this document describes, labelled "1976 (default)" in setup. Normalized options omit it for classic. |
 | `boardSize` | `classic` / `small` / `large` | `classic` | Board shape (house rule): classic 12×9 (108 tiles, safe at 11, ends at 41), small 10×8 (80 tiles, safe at 9, ends at 31) or large 14×10 (140 tiles, safe at 13, ends at 51, with a 51+ price bracket, §8). Other prices are unchanged. Ignored by the 2016 edition, which has its own 10×10 board. Normalized options omit it for classic. |
