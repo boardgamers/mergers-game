@@ -44,7 +44,7 @@ test("editions and board sizes default to classic and keep the historical option
 		assert.equal(ignored.length, 2);
 	}
 	assert.equal(normalizeOptions(4, { boardSize: "small" }).options.endSize, 31);
-	assert.equal(normalizeOptions(4, { boardSize: "large" }).options.endSize, 50);
+	assert.equal(normalizeOptions(4, { boardSize: "large" }).options.endSize, 51);
 	assert.equal(normalizeOptions(4, { boardSize: "large", endSize: "31" }).ignored[0]?.option, "endSize");
 	const square = normalizeOptions(4, { edition: "2016", boardSize: "large", endSize: "41" });
 	assert.equal(square.options.boardSize, undefined);

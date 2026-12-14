@@ -74,8 +74,11 @@ they cannot buy anything.
 
 With `twoTiles` enabled (§15), each turn places two tiles:
 
-1. At the start of the turn, the active seat discards its permanently unplayable tiles
-   (§5.2) and draws replacements. They are not replaced at the end of the turn.
+1. Dead tiles are replaced only at the end of the turn, with the draw (§5.3): a tile that
+   is permanently unplayable (§5.2) when the turn starts stays in hand and cannot be placed.
+   Under the 1962 edition they stay in hand for good (§17.3). **[DECISION]** Two-tile games
+   created before this rule (init options without `twoTilesEndDraw`) also discard dead tiles
+   and draw replacements at the start of the turn, in every edition, also when replayed.
 2. Place the first tile and resolve everything it causes, including a full merger with
    every player's disposal decisions and, in two-player bank mode, the bank's tiles
    (§12.1.4), before the second tile.
@@ -222,6 +225,12 @@ the major tier's is plus $200. The 1st bonus is always 10 × the share price and
 bonus is 5 × the share price. The engine may compute prices from this formula, but tests
 must check every row of the table above.
 
+**Large board (§15 `boardSize: large`):** the board has room for bigger chains, so a 51+
+bracket follows 41–50 at $100 more: $1,100 minor, $1,200 medium, $1,300 major, with bonuses
+at the usual multiples. Every edition that uses the large board, 1962 included, adds it.
+**[DECISION]** Large-board games created before this bracket record no `bracket51` option;
+they keep 41+ as their top bracket and their end size of 50 (§15), so they replay exactly.
+
 **[DECISION]** Chain names and tier assignments live in a single config table so they
 can be renamed later without touching game logic.
 
@@ -288,6 +297,18 @@ being scored.
   next $100. **[DECISION]** The original rules only specify rounding for a first-place
   tie; this applies the same rule to second-place ties.
 - Players with zero shares never receive a bonus.
+
+### 10.1 Optional tertiary bonus (house rule)
+
+With `tertiaryBonus` (§15), a third bonus of 2.5 × the share price, rounded to the nearest
+$100 (so a $50 remainder rounds up: $200 pays $500, $300 pays $800), goes to the
+third-largest holder. A sole holder still receives only the majority and minority bonuses.
+Tied players share every place they jointly occupy, rounding each split share up to $100:
+a tie for first splits the first and second bonuses and the next holder takes the third; a
+tie for second splits the second and third; a tie for third splits the third. With only two
+holders the third bonus is not paid. In two-player bank mode the bank competes for it like
+any other holder (§12). The 2016 edition ignores the option, having its own three bonuses
+(§17.2).
 
 ## 11. Ending the Game
 
@@ -388,6 +409,11 @@ Each viewer must only receive information their player is entitled to.
   the start of their own previous turn. Setup entries (options, turn order) stay visible.
   Earlier entries are replaced by placeholders, keeping the log's length. The whole log is
   revealed when the game ends, and replay is only available after that.
+  **[DECISION]** Bot seats remember older entries the way a player might, imperfectly: each
+  holdings event (founding, buying, swapping, selling, merger payouts and disposals) that has
+  left the window is recalled with a chance that falls every round, at a rate that differs
+  between bots, and large trades are remembered for longer. Bots never recall anything their
+  player could not see when it happened.
 - **[DECISION] Scores during play:** Unless holdings are `public`, every player's score
   is 0 until the game ends, including at the `cash` and `cashAndShareCount` levels. At
   `public`, the score is projected net worth: cash,
@@ -437,9 +463,10 @@ switches on one engine, not as separate code paths. Defaults reproduce the stand
 | `limitedLog` | true / false | false | The log shows only the current turn and the round before it until the game ends (house rule). See §13. |
 | `freeMergerOrder` | true / false | false | The mergermaker chooses the order in which all defunct chains are resolved, regardless of size (house rule). See §7.2. |
 | `disposalOrder` | `turn` / `shares` | `turn` | `shares`: merger stock decisions go largest holding first, ties clockwise from the mergermaker (house rule). See §7.2. |
-| `endSize` | 41 / 31 | 41 | The chain size that triggers the end condition in §11.1. Setting 31 gives a shorter game (house rule). Does not change the safe size (11) or the price table. Only applies to the classic board; other boards use their own end size. |
+| `endSize` | 41 / 31 / 51 / `large41` / `large31` | 41 (51 on the large board) | The chain size that triggers the end condition in §11.1. Setting 31 gives a shorter game (house rule). Does not change the safe size (11) or the price table. 41 and 31 only apply to the classic board. The large board ends at 51 by default; `large41` and `large31` end it at 41 or 31 instead (separate values, so the setup form switches to 51 when the large board is chosen; plain 41 and 31 leave a large board at 51, as they did when the 51+ bracket arrived). The large-board values are ignored on other boards and in large-board games created before the 51+ bracket. The small board ends at 31. |
+| `tertiaryBonus` | true / false | false | A third bonus of 2.5× the share price for the third-largest holder (house rule). See §10.1. Ignored by the 2016 edition. |
 | `edition` | `classic` / `lloyds` / `2016` / `1962` | `classic` | The rule edition (§17). `classic` is the 1976 rules this document describes, labelled "1976 (default)" in setup. Normalized options omit it for classic. |
-| `boardSize` | `classic` / `small` / `large` | `classic` | Board shape (house rule): classic 12×9 (108 tiles, safe at 11, ends at 41), small 10×8 (80 tiles, safe at 9, ends at 31) or large 14×10 (140 tiles, safe at 13, ends at 50). Prices are unchanged. Ignored by the 2016 edition, which has its own 10×10 board. Normalized options omit it for classic. |
+| `boardSize` | `classic` / `small` / `large` | `classic` | Board shape (house rule): classic 12×9 (108 tiles, safe at 11, ends at 41), small 10×8 (80 tiles, safe at 9, ends at 31) or large 14×10 (140 tiles, safe at 13, ends at 51, with a 51+ price bracket, §8). Other prices are unchanged. Ignored by the 2016 edition, which has its own 10×10 board. Normalized options omit it for classic. |
 
 **[DECISION]** Invalid combinations are never rejected. An option that does not apply to
 the player count (e.g. `teamPlay` with 5 players, or `twoPlayerMode: fourHands` with 3

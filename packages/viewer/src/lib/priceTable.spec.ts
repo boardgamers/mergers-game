@@ -42,3 +42,22 @@ test("a chain's current size is marked in the right row", () => {
 	assert.equal(table[rowIndexFor(table, "major", 2)]!.price, 400);
 	assert.equal(table[rowIndexFor(table, "major", 60)]!.price, 1200);
 });
+
+test("§8 large boards add a 51+ bracket; tertiaryBonus adds a third bonus column", () => {
+	const table = priceTable({ bracket51: true, tertiaryBonus: true }, 140).slice(-4);
+	assert.deepEqual(
+		table.map((row) => [
+			rangeLabel(row.sizes.minor),
+			rangeLabel(row.sizes.medium),
+			rangeLabel(row.sizes.major),
+			row.price,
+		]),
+		[
+			["41–50", "31–40", "21–30", 1000],
+			["51+", "41–50", "31–40", 1100],
+			["—", "51+", "41–50", 1200],
+			["—", "—", "51+", 1300],
+		]
+	);
+	assert.deepEqual(table[1]!.bonuses, [11000, 5500, 2800]);
+});

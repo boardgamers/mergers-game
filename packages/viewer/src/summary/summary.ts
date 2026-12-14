@@ -15,7 +15,13 @@ import {
 type PerChain = Record<ChainId, number>;
 const perChain = (): PerChain => Object.fromEntries(CHAIN_IDS.map((c) => [c, 0])) as PerChain;
 
-export type Place = "first" | "firstTied" | "second" | "secondTied" | "none" | "absent";
+export type Place = "first" | "firstTied" | "second" | "secondTied" | "third" | "thirdTied" | "none" | "absent";
+
+const PLACES = [
+	["first", "firstTied"],
+	["second", "secondTied"],
+	["third", "thirdTied"],
+] as const;
 
 export interface StockActivity {
 	founded: number;
@@ -35,6 +41,8 @@ export interface SeatSummary {
 	final: number;
 	bonusFirst: PerChain;
 	bonusSecond: PerChain;
+	/** Third-place bonuses: the 2016 edition and the tertiaryBonus house rule. */
+	bonusThird: PerChain;
 	mergerSales: number;
 	finalSales: PerChain;
 	swapNet: number;
@@ -92,28 +100,22 @@ export interface GameSummary {
 	mergerTurns: number[];
 	turns: number;
 	balanced: boolean;
+	/** Bonus places paid per chain: 3 in the 2016 edition or with tertiaryBonus, otherwise 2. */
+	bonusPlaces: number;
 }
 
-function placesFor(holdings: number[]): Place[] {
-	const top = Math.max(...holdings);
-	if (top === 0) {
-		return holdings.map(() => "absent");
-	}
-	const firsts = holdings.filter((h) => h === top).length;
-	const rest = holdings.filter((h) => h < top && h > 0);
-	const second = rest.length > 0 && firsts === 1 ? Math.max(...rest) : undefined;
-	const seconds = second === undefined ? 0 : holdings.filter((h) => h === second).length;
+/** Each holder's bonus place, by how many holders have more shares (rules.md §10, §10.1). */
+function placesFor(holdings: number[], paid: number): Place[] {
 	return holdings.map((h) => {
 		if (h === 0) {
 			return "absent";
 		}
-		if (h === top) {
-			return firsts > 1 ? "firstTied" : "first";
+		const above = holdings.filter((other) => other > h).length;
+		if (above >= paid) {
+			return "none";
 		}
-		if (h === second) {
-			return seconds > 1 ? "secondTied" : "second";
-		}
-		return "none";
+		const tied = holdings.filter((other) => other === h).length;
+		return PLACES[above]![tied > 1 ? 1 : 0];
 	});
 }
 
@@ -124,6 +126,7 @@ export function summarize(state: GameState): GameSummary {
 		final: 0,
 		bonusFirst: perChain(),
 		bonusSecond: perChain(),
+		bonusThird: perChain(),
 		mergerSales: 0,
 		finalSales: perChain(),
 		swapNet: 0,
@@ -152,6 +155,8 @@ export function summarize(state: GameState): GameSummary {
 			firstTied: 0,
 			second: 0,
 			secondTied: 0,
+			third: 0,
+			thirdTied: 0,
 			none: 0,
 			absent: 0,
 		},
@@ -264,8 +269,8 @@ export function summarize(state: GameState): GameSummary {
 			case "bonuses": {
 				const holdings = shares.map((s) => s[entry.chain]);
 				const all = entry.bank ? [...holdings, entry.bank.shares] : holdings;
-				const places = placesFor(all);
-				const [major = 0, minor = 0] = bonusAmounts(state.options, entry.chain, entry.size);
+				const amounts = bonusAmounts(state.options, entry.chain, entry.size);
+				const places = placesFor(all, amounts.length);
 				settlement = {
 					chain: entry.chain,
 					turn,
@@ -277,23 +282,17 @@ export function summarize(state: GameState): GameSummary {
 					disposals: [],
 				};
 				(ended ? endSettlements : (current?.settlements ?? [])).push(settlement);
-				const tiedFirst = places.filter((p) => p === "firstTied").length;
-				const tiedSecond = places.filter((p) => p === "secondTied").length;
 				holdings.forEach((_, seat) => {
 					const s = seats[seat]!;
 					const place = places[seat]!;
 					s.places[place] += 1;
 					const amount = entry.payouts.find((p) => p.seat === seat)?.amount ?? 0;
-					if (place === "first" || place === "firstTied") {
-						s.bonusFirst[entry.chain] += amount;
-					} else {
-						s.bonusSecond[entry.chain] += amount;
+					const rank = PLACES.findIndex((names) => (names as readonly Place[]).includes(place));
+					if (rank >= 0) {
+						[s.bonusFirst, s.bonusSecond, s.bonusThird][rank]![entry.chain] += amount;
 					}
-					if (place === "firstTied" && tiedFirst > 1) {
-						s.tieLoss += Math.max(0, major - amount);
-					}
-					if (place === "secondTied" && tiedSecond > 1) {
-						s.tieLoss += Math.max(0, minor - amount);
+					if (place === PLACES[rank]?.[1]) {
+						s.tieLoss += Math.max(0, amounts[rank]! - amount);
 					}
 					const round = Math.floor(Math.max(0, turn - 1) / n);
 					s.bonusByRound[round] = (s.bonusByRound[round] ?? 0) + amount;
@@ -415,6 +414,7 @@ export function summarize(state: GameState): GameSummary {
 		timeline,
 		mergerTurns: mergers.map((m) => m.turn),
 		turns: turn,
+		bonusPlaces: bonusAmounts(state.options, CHAIN_IDS[0]!, 2).length,
 		balanced: cash.every((c, seat) => c === state.seats[seat]!.cash),
 	};
 }

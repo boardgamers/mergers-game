@@ -1,7 +1,127 @@
-# Acquire — 21 November 2026
+# Acquire — 13 December 2026
 
-BGS registration: `acquire`, version `1`. Release artifacts: engine `0.0.12`, viewer `0.0.24`.
+BGS registration: `acquire`, version `1`. Release artifacts: engine `0.0.17`, viewer `0.0.26`.
 Source: <https://github.com/boardgamers/mergers-game>. The live game is public; preserve its current visibility when updating.
+
+## Two-tile dead tiles at the end of the turn (13 December 2026)
+
+- Engine `0.0.17` only. New two-tile games replace dead tiles only at the end of the turn,
+  with the draw, like one-tile games: a tile dead when the turn starts stays in hand, unplayable
+  (rules.md §4.1). This also fixes the 1962 edition with two tiles, which discarded dead tiles at
+  the start of each turn although 1962 keeps them in hand (§17.3). New two-tile games record
+  `twoTilesEndDraw`; two-tile games logged before also replace dead tiles at the start of the
+  turn, and replay exactly. The English CMS rules no longer mention a start-of-turn swap.
+- `pnpm check` passed (343 engine and 78 viewer tests). Published source commit `6175314`:
+  engine `0.0.17` (hosted archive matches the local tarball; public, BGS version `1`; viewer
+  stays `0.0.26`; setup options unchanged), then the English CMS rules, after checking the live
+  page matched the previous release. Host activation was not checked. Snapshots are ignored
+  under `release/publish/20261213-070843-6175314/`.
+
+## Shorter endings on the large board (9 December 2026)
+
+- Engine `0.0.16` only. The large board ends at 51 by default and may now end at 41 or 31,
+  through new `endSize` items `large41` and `large31` (rules.md §15). Separate item names
+  keep the form switching to 51 when the large board is chosen, and leave plain `41` and
+  `31`, which large-board games created with engine `0.0.15` ignored, replaying unchanged.
+  Large-board games from before the 51+ bracket ignore the new items.
+- `pnpm check` passed (340 engine and 78 viewer tests). Published source commit `dc81bb5`:
+  engine `0.0.16` (hosted archive matches the local tarball; viewer stays `0.0.26`), then,
+  about 90 seconds later, the new `endSize` items merged into the live options (no other field
+  changed; public, BGS version `1`) and the English CMS rules updated. The live form offers 41
+  and 31 on classic and small boards and switches to 51, with 41 and 31 as alternatives, on the
+  large board. Host activation was not checked. Snapshots are ignored under
+  `release/publish/20261209-205719-dc81bb5/`.
+
+## Third bonus, large-board 51+ bracket and setup fixes (9 December 2026)
+
+- Engine `0.0.15` and viewer `0.0.26`. New house rule `tertiaryBonus` (default off, ignored in
+  the 2016 edition): the third-largest holder gets 2.5× the share price rounded to the nearest
+  $100; a sole holder still takes only the first and second bonuses; ties share the places they
+  occupy (rules.md §10.1). Two-player bank mode includes the bank.
+- New large-board games get the 51+ price bracket ($100 above 41–50) and end at 51 (`bracket51`,
+  rules.md §8). Large-board games logged before keep 41+ as the top bracket and end at 50, and
+  replay exactly.
+- The post-game summary counts third bonuses and third places (also correcting 2016 games), and
+  works out tie losses from each place's amount.
+- Setup metadata: the third-bonus checkbox is hidden for the 2016 edition; team play shows only for
+  four players; the large board offers only the 51-tile end;
+  labels use a typographic apostrophe, since BGS showed `Lloyd&#39;s`. BGS hides unavailable
+  controls; it cannot grey them out. Bot valuations include third bonuses, but bot strategy is
+  not tuned for them.
+- `pnpm check` passed (339 engine and 78 viewer tests); browser checks passed (68
+  locale/viewport combinations, 23 scenarios), run against the dev server with `ACQUIRE_TEST_URL`
+  because `scripts/check-browser.mjs` cannot spawn `pnpm` on Windows. Published source commit
+  `28cecf2`: engine `0.0.15` (hosted archive matches the local tarball) and viewer `0.0.26`
+  (bundle `split-9234db59aa3154e9cfca`, verified and activated by the platform publisher). Merged
+  into the live options: `tertiaryBonus`, the `endSize` items, `requiredPlayers` on team play and
+  two-player mode, and the apostrophe labels; no other metadata field changed, and the game stays
+  public with BGS version `1` and `meta.bots: true`. The English CMS rules page was updated
+  (title and visibility preserved). The live new-game form shows team play only for 4 players,
+  two-player mode only for 2, only the 51 end on the large board and no third-bonus checkbox
+  under the 2016 edition. Host activation of the engine was not checked. Snapshots are ignored
+  under `release/publish/20261209-204135-28cecf2/`.
+- Hotfix the same day: with two-player mode limited to 2 players, the live form showed the
+  selects below it under the wrong labels once more than 2 players were chosen. The
+  `requiredPlayers` condition was removed from the live two-player mode declaration (and from
+  `gameinfo.json`); the engine still ignores the mode outside 2 players. Team play keeps its
+  4-player condition.
+
+## Faster bots with memory (2 December 2026)
+
+- Engine `0.0.14` only. A slow bot turn delayed the next engine call in game
+  Open-acquire-7978787b (a SlowEngineCall of 5.8 s, the only engine incident): BGS queues every
+  engine call behind bot turns. Legal moves are now built valid instead of rejecting candidates
+  one by one, and the bot caches chain valuations and standings. Bot moves are unchanged: 5,161
+  heuristic and 1,301 search decisions match the previous engine, and legal moves match in
+  11,814 states. The slowest turn found at six players on the large board with five shares a
+  turn and unlimited swaps fell from 6.7 s to 0.84 s (median 0.24 s) on the development PC.
+- With a limited log, bots remember older public trades the way a player might
+  (`src/memory.ts`): each bot's recall depends on its name, memories fade by round, and big
+  trades stick longer. Bots without memory forgot unlimited swaps once they scrolled out of the
+  log. Bots also value a share lead more when it is safe. Search-bot A/B over 420 games each:
+  memory won 288 to 132 in limited-log games; the new valuation won 235 to 187 in mixed setups.
+  Strength against human players is unmeasured. Rules, options and saved games are unchanged.
+- The English rules page notes bot memory.
+- `pnpm check` passed (333 engine and 76 viewer tests) and the achievement art test verified all
+  26 assets; the packed engine's `dist` matches the build, which played a six-bot limited-log
+  game on the large board to the end (slowest turn 465 ms). Published source commit `736022c`:
+  uploaded engine `0.0.14` only (viewer stays `0.0.25`, options unchanged) and updated the
+  English CMS rules (title and visibility preserved). The hosted archive matches the local
+  tarball; apart from `engine.package`, the live metadata matches the pre-release snapshot and
+  stays public with BGS version `1` and `meta.bots: true`. The public game info lists engine
+  `0.0.14`; the achievement manifest is unchanged, so it gives no installer evidence, and host
+  activation was not checked. Snapshots are ignored under
+  `release/publish/20261202-210418-736022c/`.
+
+## Editions, board sizes, stock sale and achievements (2 December 2026)
+
+- Engine `0.0.13` and viewer `0.0.25`. New setup options, all defaulting to the existing game:
+  **Rules** (`edition`: 1976 default, Lloyd's, 2016, 1962; rules.md §17), **Board size**
+  (`boardSize`: classic, small 10×8, large 14×10) and **Stock sale** (`stockSale`, off; §9.2).
+  Classic games keep their normalized options, log and exact replay.
+- Bot seats now use the Monte Carlo search bot over an improved heuristic (standings-first
+  buying, a share cap at a guaranteed majority, merger avoidance, stock sales and Lloyd's
+  holding estimates). Both decide from their own player's view only.
+- Achievement revision 3 adds nine definitions and icons (edition and large-board wins,
+  refounding, four-chain merger, 13-share final sale, $70k and $100k); the 17 existing
+  definitions and icons are unchanged.
+- `logSlice` now masks entries as a spectator sees them, so BGS's log data no longer carries
+  Lloyd's purchases or the 1962 deal.
+- The English rules page is reorganised and covers the editions, board sizes and stock sale.
+  Setup labels for the new options are English only.
+- `pnpm check` passed (327 engine and 76 viewer tests); browser checks passed 68 locale/viewport
+  combinations and 23 integration scenarios; the achievement art test verified all 26 assets.
+  The built engine played bot turns under every edition and the large board with stock sale.
+  Published source commit `a726a38`: uploaded the nine new achievement icons (the 17 existing
+  assets unchanged), engine `0.0.13`, activated viewer `0.0.25` (bundle
+  `split-742331b53eb48b38a0a2`), inserted the `edition`, `boardSize` and `stockSale`
+  declarations into the live options in local order, and updated the English CMS rules. The
+  public game info lists engine `0.0.13` with the 26-definition revision-3 manifest, which the
+  installer publishes only after loading the engine. Hosted engine, JS and CSS bytes match the
+  local artifacts. Apart from engine, viewer, options, achievement manifest and the nine new
+  assets, the final metadata matches the pre-release snapshot; it stays public with BGS
+  version `1` and `meta.bots: true`. Snapshots are ignored under
+  `release/publish/20261202-081934-a726a38/`.
 
 ## Bot seats (21 November 2026)
 

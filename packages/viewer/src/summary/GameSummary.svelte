@@ -172,6 +172,7 @@
 									<th class="num">{t("summary.src.start")}</th>
 									<th class="num">{t("summary.src.first")}</th>
 									<th class="num">{t("summary.src.second")}</th>
+									{#if summary.bonusPlaces > 2}<th class="num">{t("summary.src.third")}</th>{/if}
 									<th class="num">{t("summary.src.merger")}</th>
 									<th class="num">{t("summary.src.end")}</th>
 									<th class="num">{t("summary.src.swap")}</th>
@@ -188,6 +189,7 @@
 										<td class="num">{money(s.start)}</td>
 										<td class="num">{money(sum(s.bonusFirst))}</td>
 										<td class="num">{money(sum(s.bonusSecond))}</td>
+										{#if summary.bonusPlaces > 2}<td class="num">{money(sum(s.bonusThird))}</td>{/if}
 										<td class="num">{money(s.mergerSales)}</td>
 										<td class="num">{money(sum(s.finalSales))}</td>
 										<td class="num">{money(s.swapNet)}</td>
@@ -244,6 +246,10 @@
 								<th class="num">{t("summary.place.firstTied")}</th>
 								<th class="num">{t("summary.place.second")}</th>
 								<th class="num">{t("summary.place.secondTied")}</th>
+								{#if summary.bonusPlaces > 2}
+									<th class="num">{t("summary.place.third")}</th>
+									<th class="num">{t("summary.place.thirdTied")}</th>
+								{/if}
 								<th class="num" title={t("summary.unpaidHint")}>{t("summary.unpaid")}</th>
 								<th class="num" title={t("summary.absentHint")}>{t("summary.absent")}</th>
 								<th class="num" title={t("summary.tieLossHint")}>{t("summary.tieLoss")}</th>
@@ -254,11 +260,22 @@
 								{@const p = summary.seats[seat]!.places}
 								<tr>
 									<td><PlayerName state={game} {seat} /></td>
-									<td class="num">{p.first + p.firstTied + p.second + p.secondTied}/{allSettlements.length}</td>
+									<td class="num"
+										>{p.first +
+											p.firstTied +
+											p.second +
+											p.secondTied +
+											p.third +
+											p.thirdTied}/{allSettlements.length}</td
+									>
 									<td class="num">{p.first}</td>
 									<td class="num">{p.firstTied}</td>
 									<td class="num">{p.second}</td>
 									<td class="num">{p.secondTied}</td>
+									{#if summary.bonusPlaces > 2}
+										<td class="num">{p.third}</td>
+										<td class="num">{p.thirdTied}</td>
+									{/if}
 									<td class="num">{p.none}</td>
 									<td class="num">{p.absent}</td>
 									<td class="num">{money(summary.seats[seat]!.tieLoss)}</td>

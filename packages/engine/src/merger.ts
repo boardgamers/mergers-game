@@ -2,7 +2,7 @@ import { bankHolding, placeNextBankTile } from "./bank.js";
 import { chainSize, connectedLoose } from "./board.js";
 import { computeBonuses } from "./bonuses.js";
 import { CHAIN_IDS, type ChainId } from "./config.js";
-import { bonusAmounts, sharePrice } from "./prices.js";
+import { bonusAmounts, sharePrice, soleBonus } from "./prices.js";
 import type { Tile } from "./tiles.js";
 import type { GameState, MergerState } from "./types.js";
 
@@ -121,9 +121,11 @@ function disposalOrder(state: GameState, chain: ChainId): number[] {
 export function payBonuses(state: GameState, chain: ChainId, size: number, bankTileFate: "wait" | "setAside"): void {
 	const bank = bankHolding(state, bankTileFate);
 	const holdings = state.seats.map((seat) => seat.shares[chain]);
+	const places = bonusAmounts(state.options, chain, size);
 	const amounts = computeBonuses(
 		bank ? [...holdings, bank.shares] : holdings,
-		bonusAmounts(state.options, chain, size)
+		places,
+		soleBonus(state.options, places)
 	);
 	const payouts = holdings.flatMap((_, seat) => (amounts[seat]! > 0 ? [{ seat, amount: amounts[seat]! }] : []));
 	for (const { seat, amount } of payouts) {

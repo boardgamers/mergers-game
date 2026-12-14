@@ -132,11 +132,11 @@ All of these are off by default; the game's creator turns them on at setup.
 
 Each player places two tiles every turn. The number of tiles in hand is a separate option, so you can combine two tiles per turn with any hand size. (Two-tile games started before that option existed use hands of 8.)
 
-At the start of your turn, swap out any dead tiles. Then place your first tile and settle anything it causes, including a full merger with everyone's sell, trade or keep decisions, before placing your second. After both tiles, buy shares up to the game’s per-turn limit (3 by default) at the prices on the board, then draw back up to your hand size.
+Place your first tile and settle anything it causes, including a full merger with everyone's sell, trade or keep decisions, before placing your second. After both tiles, buy shares up to the game’s per-turn limit (3 by default) at the prices on the board, then draw back up to your hand size.
 
 You may found only one chain per turn, and your second tile can't cause a merger involving the chain your first tile founded. Otherwise each tile follows the usual rules: you can merge and then found a chain, found a chain and then merge two other chains, or cause two mergers, one with each tile. Example: your first tile founds Worldwide, so your second tile can merge Luxor into Tower or grow Worldwide, but it can't found another chain or cause a merger involving Worldwide.
 
-You must play a second tile if any tile in your hand is legal after the first. If none is, go straight to buying. A tile that becomes dead during your turn, for example because your first tile made a chain safe, can't be your second tile; it's swapped out when you draw at the end of the turn.
+You must play a second tile if any tile in your hand is legal after the first. If none is, go straight to buying. A tile that becomes dead during your turn, for example because your first tile made a chain safe, can't be your second tile; it's swapped out when you draw at the end of the turn, like any other dead tile in your hand.
 
 You can announce the end of the game before your first tile, between your two tiles, or while buying, as long as an end condition holds at that moment.
 
@@ -177,6 +177,15 @@ bank at the current price, before buying. Only chains on the board can be sold. 
 sell from several chains, and spend the money on that turn's purchases. Sales can be undone
 until you finish buying.
 
+### Third bonus
+
+The third-largest shareholder also gets a bonus of 2.5× the share price, rounded to the
+nearest $100 ($200 pays $500, $300 pays $800). An only shareholder still gets just the 1st
+and 2nd bonuses, and with only two shareholders nobody gets the third. Tied shareholders
+split every bonus their places cover: a tie for biggest splits the 1st and 2nd bonuses and
+the next shareholder gets the third; a tie for second splits the 2nd and 3rd; a tie for
+third splits the 3rd. Not available with the 2016 edition, which has its own three bonuses.
+
 ### Merger order
 
 - **Merging player chooses the order:** the merging player picks the order of all the chains being taken over, whatever their sizes, instead of largest first.
@@ -185,7 +194,7 @@ until you finish buying.
 ### Ending sooner
 
 - **End automatically:** the game ends at the end of the turn in which an end condition is first met, with no announcement.
-- **Chain size that ends the game:** 31 tiles instead of 41, on the classic board, for a shorter game. Safe size and prices don't change.
+- **Chain size that ends the game:** 31 tiles instead of 41, on the classic board, for a shorter game. On the large board, 41 or 31 instead of 51. Safe size and prices don't change.
 
 ### Team play
 
@@ -247,14 +256,16 @@ changes only what is listed here. Setup options an edition replaces are ignored,
 
 ## Board sizes
 
-The **Board size** setting changes the board and the chain sizes that depend on it. Prices
-and share counts don't change.
+The **Board size** setting changes the board and the chain sizes that depend on it. Share
+counts don't change, and neither do prices, except that on the large board chains of 51 or
+more tiles cost $100 more than at 41–50 ($1,100, $1,200 or $1,300 by tier), with bonuses to
+match.
 
 | Board | Squares | Safe at | Game can end at | Suits |
 | --- | --- | --- | --- | --- |
 | Classic (default) | 12×9 (108) | 11 tiles | 41 tiles | any game |
 | Small | 10×8 (80) | 9 tiles | 31 tiles | quicker games |
-| Large | 14×10 (140) | 13 tiles | 50 tiles | five or six players |
+| Large | 14×10 (140) | 13 tiles | 51 tiles (or 41 or 31) | five or six players |
 
 The 2016 edition always uses its own 10×10 board.
 
@@ -274,15 +285,18 @@ The 2016 edition always uses its own 10×10 board.
 | Merging player chooses the order defunct chains are settled | Off / on | [Merger order](#merger-order) |
 | Merger stock decisions | Turn order (default), largest holding first | [Merger order](#merger-order) |
 | End automatically when an end condition is met | Off / on | [Ending sooner](#ending-sooner) |
-| Chain size that ends the game | 41 (default), 31 | [Ending sooner](#ending-sooner) |
-| Team play | Off / on (4 players) | [Team play](#team-play) |
-| Two-player mode | Bank as third shareholder (default), four hands | [Two players](#two-players) |
+| Chain size that ends the game | 41 (default), 31; on the large board 51 (default), 41 or 31 | [Ending sooner](#ending-sooner), [Board sizes](#board-sizes) |
+| Tertiary share rewards | Off / on | [Third bonus](#third-bonus) |
+| Team play | Off / on (4 players only) | [Team play](#team-play) |
+| Two-player mode | Bank as third shareholder (default), four hands (2 players only) | [Two players](#two-players) |
 
 Options that don't fit the number of players are ignored, and the log says so.
 
 ## Bots and players who leave
 
 Bot seats play by the same rules and decide only from what a player in their seat can see:
-never other players' tiles, hidden holdings or the tiles still to be drawn.
+never other players' tiles, hidden holdings or the tiles still to be drawn. With a limited log,
+bots remember earlier trades the way a player might, some better than others, and big trades
+stick longer.
 
 If a player leaves, the game plays on for them with safe defaults: it places their first playable tile, holds their stock in mergers, buys nothing and never announces the end. They are ranked below every player who stayed. When only one player is left, the game ends at once.

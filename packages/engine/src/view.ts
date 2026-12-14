@@ -85,6 +85,16 @@ export function maskBank(state: GameState, bank: Shares): Shares {
 	return Object.fromEntries(CHAIN_IDS.map((chain) => [chain, Math.min(bank[chain], limit)])) as Shares;
 }
 
+/**
+ * The whole log as `player` saw each entry when it happened, ignoring limitedLog: what a player
+ * with perfect memory would know. Secrets stay masked as in viewFor.
+ */
+export function rememberedLog(state: GameState, player: number | undefined): LogEntry[] {
+	const own = seatsOf(state, player);
+	const level = visibilityNow(state);
+	return state.log.map((entry) => maskEntry(state, structuredClone(entry), own, level));
+}
+
 /** Log entries that would reveal hidden holdings: the 1962 deal and Lloyd's purchases. */
 function maskEntry(state: GameState, entry: LogEntry, own: number[], level: HoldingsVisibility): LogEntry {
 	if (entry.type === "dealt" && level !== "public") {

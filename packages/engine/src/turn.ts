@@ -48,8 +48,8 @@ export function startTurn(state: GameState): void {
 		state.turn += 1;
 		state.placedThisTurn = false;
 		state.log.push({ type: "turn", seat: state.activeSeat });
-		if (state.options.twoTiles) {
-			// rules.md §15 twoTiles: dead tiles are replaced at the start of the turn instead.
+		if (state.options.twoTiles && !state.options.twoTilesEndDraw) {
+			// rules.md §4.1: two-tile games created before twoTilesEndDraw also replace dead tiles here.
 			replaceDeadTiles(state);
 		}
 		if (playableTiles(state, state.activeSeat).length > 0 || canAnnounce(state)) {

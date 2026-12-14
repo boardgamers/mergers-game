@@ -8,6 +8,13 @@ export interface GameOptions {
 	edition?: Exclude<Edition, "classic">;
 	/** rules.md §15: a smaller or larger board than the classic 12×9. Omitted for classic. */
 	boardSize?: "small" | "large";
+	/**
+	 * rules.md §8: set in large-board games created since the 51+ price bracket, which also end
+	 * at 51. Large-board games logged before lack it, keeping 41+ as the top bracket and the end at 50.
+	 */
+	bracket51?: true;
+	/** rules.md §10.1: a third bonus of 2.5× the share price (house rule). Omitted when off. */
+	tertiaryBonus?: true;
 	/** Full public holdings (rules.md §13), also the highest holdingsVisibility level. */
 	publicHoldings: boolean;
 	/**
@@ -34,6 +41,12 @@ export interface GameOptions {
 	 * §4.1). Two-tile games logged before them lack it and keep the original limits.
 	 */
 	twoTilesRelaxed?: true;
+	/**
+	 * Set with twoTiles in games created since dead tiles are replaced only at the end of the
+	 * turn (rules.md §4.1). Two-tile games logged before lack it and also replace them at the
+	 * start of the turn, also when replayed.
+	 */
+	twoTilesEndDraw?: true;
 	/** Omitted when off, like stockSwap. */
 	limitedLog?: true;
 	/**
@@ -63,6 +76,12 @@ export const DEFAULT_OPTIONS: GameOptions = {
 };
 
 const END_SIZES = [41, 31];
+/** rules.md §11.1: large boards with the 51+ bracket end at 51 by default and may also end at 41 or 31. */
+const LARGE_END = 51;
+/** The large board's shorter endings. Their own item names let the setup form switch to 51 when
+ * the large board is chosen (the classic "41" item is then unavailable), and leave plain "41" and
+ * "31", which large-board games ignored when the 51+ bracket arrived, replaying unchanged. */
+const LARGE_ENDS: Record<string, number> = { large41: 41, large31: 31 };
 const HAND_SIZES = [6, 8, 10, 12, "6", "8", "10", "12"];
 
 /** The optionIgnored reason when Lloyd's overrides a holdings level. */
@@ -120,7 +139,10 @@ export function normalizeOptions(
 	} else if (raw.boardSize !== undefined && raw.boardSize !== "classic") {
 		ignored.push({ option: "boardSize", value: raw.boardSize, reason: "unknown value" });
 	}
-	options.endSize = gridFor(options).end;
+	if (options.boardSize === "large" && (recorded === undefined || recorded.bracket51 === true)) {
+		options.bracket51 = true;
+	}
+	options.endSize = options.bracket51 ? LARGE_END : gridFor(options).end;
 
 	// The legacy publicHoldings checkbox always means full public holdings and wins over the
 	// holdingsVisibility select. Only an intermediate level it overrides is reported: the
@@ -170,8 +192,16 @@ export function normalizeOptions(
 	}
 
 	if (raw.endSize !== undefined) {
+		const key = String(raw.endSize);
+		const large = Object.hasOwn(LARGE_ENDS, key) ? LARGE_ENDS[key] : undefined;
 		const size = Number(raw.endSize);
-		if (END_SIZES.includes(size) && options.endSize === GRIDS.classic.end) {
+		if (large !== undefined || size === LARGE_END) {
+			if (!options.bracket51) {
+				ignored.push({ option: "endSize", value: raw.endSize, reason: "only applies to the large board" });
+			} else if (large !== undefined) {
+				options.endSize = large;
+			}
+		} else if (END_SIZES.includes(size) && options.endSize === GRIDS.classic.end) {
 			options.endSize = size;
 		} else if (END_SIZES.includes(size)) {
 			if (size !== GRIDS.classic.end) {
@@ -202,6 +232,14 @@ export function normalizeOptions(
 		options.stockSale = true;
 	}
 
+	if (raw.tertiaryBonus === true) {
+		if (edition === "2016") {
+			ignored.push({ option: "tertiaryBonus", value: true, reason: "the 2016 edition has its own three bonuses" });
+		} else {
+			options.tertiaryBonus = true;
+		}
+	}
+
 	if (raw.sharesPerTurn !== undefined) {
 		if (edition === "1962" && [4, 5, "4", "5"].includes(raw.sharesPerTurn as number | string)) {
 			ignored.push({
@@ -220,6 +258,9 @@ export function normalizeOptions(
 		options.twoTiles = true;
 		if (recorded === undefined || recorded.twoTilesRelaxed === true) {
 			options.twoTilesRelaxed = true;
+		}
+		if (recorded === undefined || recorded.twoTilesEndDraw === true) {
+			options.twoTilesEndDraw = true;
 		}
 	}
 	if (raw.handSize !== undefined) {

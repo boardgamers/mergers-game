@@ -24,7 +24,8 @@ export interface SearchOptions {
 }
 
 // BGS stops an engine call after 10 s and flags any over 2 s; moveAI plays a whole turn, so the
-// budget is a fixed count (repeatable) that keeps a turn well under a second.
+// budget is a fixed count (repeatable). Measured at six players on the large board with five
+// shares a turn and unlimited swaps, a turn takes about 0.25 s typically and under 1 s at worst.
 const DEFAULTS = { samples: 4, candidates: 3 };
 
 /** A small seeded generator (mulberry32). */

@@ -14,6 +14,7 @@
 		{ key: "start", label: "summary.src.start" },
 		{ key: "first", label: "summary.src.first" },
 		{ key: "second", label: "summary.src.second" },
+		{ key: "third", label: "summary.src.third" },
 		{ key: "merger", label: "summary.src.merger" },
 		{ key: "end", label: "summary.src.end" },
 		{ key: "swap", label: "summary.src.swap" },
@@ -27,6 +28,7 @@
 			{ key: "start", amount: s.start },
 			{ key: "first", amount: sum(s.bonusFirst) },
 			{ key: "second", amount: sum(s.bonusSecond) },
+			{ key: "third", amount: sum(s.bonusThird) },
 			{ key: "merger", amount: s.mergerSales },
 			{ key: "end", amount: sum(s.finalSales) },
 			{ key: "swap", amount: s.swapNet },
@@ -49,7 +51,7 @@
 
 <div class="money" role="figure" aria-label={t("summary.moneyAria")}>
 	<ul class="legend">
-		{#each SOURCES.filter((source) => source.key !== "sale" || game.options.stockSale) as source (source.key)}
+		{#each SOURCES.filter((source) => (source.key !== "sale" || game.options.stockSale) && (source.key !== "third" || summary.bonusPlaces > 2)) as source (source.key)}
 			<li><span class="swatch src-{source.key}"></span>{t(source.label)}</li>
 		{/each}
 	</ul>
@@ -105,6 +107,8 @@
 		--src-start: #9b9a94;
 		--src-first: #2a78d6;
 		--src-second: #eb6834;
+		/* Third bonuses: a darker step of the second-bonus hue, told apart by lightness. */
+		--src-third: #a83a14;
 		--src-merger: #1baf7a;
 		--src-end: #eda100;
 		--src-swap: #e87ba4;
@@ -115,6 +119,7 @@
 		--src-start: #6a6964;
 		--src-first: #3987e5;
 		--src-second: #d95926;
+		--src-third: #f29a6c;
 		--src-merger: #199e70;
 		--src-end: #c98500;
 		--src-swap: #d55181;
@@ -187,6 +192,9 @@
 	}
 	.src-second {
 		background: var(--src-second);
+	}
+	.src-third {
+		background: var(--src-third);
 	}
 	.src-merger {
 		background: var(--src-merger);

@@ -7,7 +7,7 @@ export const EDITIONS = ["classic", "lloyds", "2016", "1962"] as const;
 export type Edition = (typeof EDITIONS)[number];
 
 /** The options that decide the edition-dependent rules, so helpers accept any options object. */
-export type RuleOptions = Pick<GameOptions, "edition">;
+export type RuleOptions = Pick<GameOptions, "edition" | "bracket51" | "tertiaryBonus">;
 
 export function editionOf(options: RuleOptions): Edition {
 	return options.edition ?? "classic";

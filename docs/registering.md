@@ -23,6 +23,10 @@ pnpm check
 pnpm test:browser
 ```
 
+On Windows, `check-browser.mjs` cannot spawn `pnpm`; start
+`pnpm --filter acquire-viewer exec vite --host 127.0.0.1 --port 5191 --strictPort` yourself and
+run `ACQUIRE_TEST_URL=http://127.0.0.1:5191 node scripts/check-browser.mjs` after `pnpm build`.
+
 Inspect the relevant screenshots in `release/qa/`. Finish browser checks before packing
 or rebuilding again; a rebuild during a browser run can cause Vite to reload its modules.
 Documentation-only changes require formatting and link/command checks, not artifact publishing.
@@ -112,6 +116,15 @@ metadata and matching hosted bytes confirm publication, **not** successful serve
 verify activation through server status or live behavior when accessible. In particular,
 coordinate new setup options with availability of the engine that understands them.
 
+### Upload new achievement icons first
+
+An engine whose achievement manifest names a new icon needs that icon uploaded beforehand.
+`PUT https://admin.boardgamers.space/api/admin/gameinfo/acquire/assets/achievement-<id>` with
+bearer authentication, `Content-Type: image/png` and the PNG from `docs/admin/achievement-art/`
+as the raw body. BGS re-encodes it to WebP and returns the metadata with `assets.<key>.url`;
+fetch that URL anonymously to check it. Upload only keys missing from fresh metadata, and
+never reuse the `achievement-` prefix for private material.
+
 ### Verify achievement-engine activation
 
 For engines exporting the optional achievement hooks, read the production host's
@@ -131,8 +144,9 @@ When comparing final metadata, allow the intended engine package, installer mani
 
 ## 3. Upload and activate the viewer, if changed
 
-Use the platform repository's publisher. On the usual workstation it is in
-`~/code/boardgamers-mono`; adjust the path for another checkout. Run this from the Acquire root:
+Use the platform repository's publisher. The platform moved from GitHub (`boardgamers-mono`, now
+frozen without this script) to <https://git.coyo.dev/boardgamers/boardgamers>; use a current
+checkout and adjust the path below. Run this from the Acquire root:
 
 ```bash
 node ../boardgamers-mono/scripts/publish-viewer.mjs \
@@ -163,7 +177,7 @@ do not replace other declarations from an old local snapshot.
 
 Current declaration sources are in [admin/gameinfo.json](admin/gameinfo.json):
 
-- Setup options include holdings visibility (private / cash / cash and share count / public), team play, two-player mode, automatic ending, end size,
+- Setup options include **Rules** (1976 default / Lloyd's / 2016 / 1962), **Board size** (classic / small / large), **Stock sale** (off), holdings visibility (private / cash / cash and share count / public), team play, two-player mode, automatic ending, end size,
   **Shares per turn: 3 (standard) / 4 / 5**, **Stock swap: Off / 3 / 5 / 7 / Unlimited**,
   two tiles per turn, limited game log, merging player chooses the defunct order, and
   merger stock decisions in turn order or largest holding first.
@@ -190,6 +204,13 @@ declaration alone renders a control without implementing the rule.
    identically. Do not rename or repurpose an existing option/item key or rewrite ongoing
    games. Player-count restrictions belong in normalization; metadata also supports
    `requiredPlayers`, `requiredExpansion` and `requiredOption` for conditional setup controls.
+   BGS hides (it cannot grey out) an unavailable control and drops its value. Select items take
+   `requiredOption` too; when the chosen item becomes unavailable, the form falls back to the
+   default if available, else the first available item, as `endSize` does for the large board.
+   Avoid conditions that add or remove a whole select control: when two-player mode carried
+   `requiredPlayers: [2]` (9 December 2026), the BGS form showed the following selects under
+   the wrong labels for players above 2, so it was removed. Conditional checkboxes and
+   select items worked.
 4. Update the affected viewer controls and add the key to the explicit query-parameter
    lists in [dev.ts](../packages/viewer/src/dev.ts). Local `?stockSwap=3` works because that
    parser forwards it; arbitrary new query parameters are not forwarded automatically.
