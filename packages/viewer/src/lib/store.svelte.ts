@@ -6,6 +6,7 @@ import { movesFor } from "./decisions";
 import { langFor } from "./format";
 import { isRightToLeft, type Locale } from "./i18n";
 import { replayStart, replayView } from "./replay";
+import { hostUndoVisible, PlatformUndo, type HostUndoContext, type HostUndoState } from "./platform-undo";
 import { moveOutcome, reviewFor, TurnDraft, type MoveOutcome } from "./turn-draft";
 
 /** A move held back for confirmation: the end of the turn, or a step that ends undo. */
@@ -69,10 +70,33 @@ export class ViewerStore {
 		this.undoCount > 0 && !this.sending && !this.readOnly && !this.analysis && this.replayAt === undefined
 	);
 
+	/** Saved-history undo is a separate host uplink, never a TurnDraft action. */
+	hostUndoState = $state<HostUndoState>({ available: false, expiresAt: null, pending: false, now: Date.now() });
+	readonly platformUndo = new PlatformUndo((state) => (this.hostUndoState = state));
+	private hostUndoContext: HostUndoContext = $derived({
+		logLength: this.state?.log.length ?? 0,
+		playing: !!this.state && this.seats.length > 0,
+		ended: !!this.state?.ended,
+		replay: this.replayAt !== undefined,
+		analysis: this.analysis,
+		readOnly: this.readOnly,
+		sending: this.sending,
+		draftMoves: this.undoCount,
+		reviewing: this.review !== undefined,
+	});
+	canHostUndo = $derived.by(() => !!this.options.undo && hostUndoVisible(this.hostUndoState, this.hostUndoContext));
+
+	requestHostUndo(): void {
+		if (this.options.undo) {
+			this.platformUndo.request(this.hostUndoContext, this.options.undo);
+		}
+	}
+
 	constructor(
 		private readonly sendMove: (move: Move | TurnRequest) => boolean,
 		private readonly options: {
 			turnDrafts?: boolean;
+			undo?: () => boolean;
 			/** Confirm the end of each turn with a summary (off in tutorials, whose steps name each button). */
 			reviewTurns?: boolean;
 			onState?: (state: GameState) => void;
@@ -94,12 +118,14 @@ export class ViewerStore {
 
 	setState(state: GameState): void {
 		if (this.draft.committed(state)) {
+			this.platformUndo.stateReceived(state.log.length);
 			this.display(state);
 		}
 	}
 
 	setPlayer(player: number | undefined): void {
 		if (player !== this.player) {
+			this.platformUndo.reset();
 			this.draft.reset();
 			this.undoCount = 0;
 		}

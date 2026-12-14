@@ -285,6 +285,18 @@ are drawn or the game ends. Refreshing discards unfinished choices. `timeIncreme
 completed turns and other players' merger disposal decisions, never individual revisions.
 Atomic moves remain supported for older viewers, tutorials and analysis.
 
+Saved-history handoff undo is separate from those private drafts. The engine's
+`canUndoMove(before, after, player)` permits only seeded, exactly replayable, unfinished
+handoffs with no dropped seats, other-player/automatic moves, tile draws, bank tiles or
+bonus reveals anywhere in the interval. Four-hands ownership is checked against BGS players,
+not internal seats. BGS remains responsible for authorization and the async undo window.
+The viewer uses `onUndoAvailable` and parent-only `undo:available` / `undo:state` messages
+with an absolute `expiresAt` deadline (or `null` for untimed solo undo); its separate
+“Undo last move” button calls `ctx.undo()`, never a private draft move. Deadline refreshes
+cannot unlock a pending request. Drafts, review, replay, analysis, spectators and ended
+games hide this host control. The local harness does not authorize or execute host undo;
+`pnpm test:browser` simulates that host channel against the shipped viewer.
+
 Finished-game analysis uses BGS's default adapters at move boundaries. Ongoing analysis
 remains disabled until hidden-information scenarios are implemented. See the release record
 for outstanding analysis, translation and playtesting work; public availability does not

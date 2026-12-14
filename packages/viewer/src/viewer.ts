@@ -5,22 +5,25 @@ import App from "./App.svelte";
 import { resolveLocale } from "./lib/i18n";
 import { initialTheme, themeCss } from "./lib/palette";
 import { createActionSounds } from "./lib/sounds";
+import { listenForPlatformUndo } from "./lib/platform-undo";
 import { STORE, ViewerStore } from "./lib/store.svelte";
 import "./lib/theme.css";
 import { mountTutorial } from "./tutorial/mount.svelte";
 
 export const viewer = registerViewer<GameState, Move | TurnRequest>(
 	"acquire",
-	({ target, move, setReplayInfo, fetchState }) => {
+	({ target, move, undo, setReplayInfo, fetchState }) => {
 		const style = document.createElement("style");
 		style.textContent = themeCss();
 		document.head.append(style);
 		const sounds = createActionSounds(target);
 		const store = new ViewerStore(move, {
 			turnDrafts: true,
+			undo,
 			reviewTurns: true,
 			onState: (state) => sounds.onState(state),
 		});
+		const stopUndo = listenForPlatformUndo(window, store.platformUndo);
 		store.theme = initialTheme();
 		const app = mount(App, { target, props: { store }, context: new Map([[STORE, store]]) });
 		return {
@@ -37,6 +40,9 @@ export const viewer = registerViewer<GameState, Move | TurnRequest>(
 					fetchState();
 				}
 				await tick();
+			},
+			onUndoAvailable(available) {
+				store.platformUndo.available(available);
 			},
 			onPlayer({ index }) {
 				store.setPlayer(index);
@@ -76,6 +82,7 @@ export const viewer = registerViewer<GameState, Move | TurnRequest>(
 				store.moveResult(move, ok);
 			},
 			destroy() {
+				stopUndo();
 				sounds.destroy();
 				style.remove();
 				void unmount(app);

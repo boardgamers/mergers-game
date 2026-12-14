@@ -6,8 +6,9 @@
 
 	let { state, seats }: { state: GameState; seats: number[] } = $props();
 
-	const acting = $derived(currentSeat(state));
 	const store = useStore();
+	// Public replay positions omit merger decision state, so they have no current disposer.
+	const acting = $derived(store.replayAt === undefined ? currentSeat(state) : undefined);
 	const t = $derived(store.lang.t);
 	// Partial replay log entries are not complete decision states (bonuses/sales may be mid-update).
 	const worth = $derived(store.replayAt === undefined ? projectedNetWorth(state) : undefined);

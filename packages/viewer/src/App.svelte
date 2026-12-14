@@ -4,6 +4,7 @@
 	import ChainTable from "./lib/ChainTable.svelte";
 	import Chat from "./lib/Chat.svelte";
 	import Hand from "./lib/Hand.svelte";
+	import HostUndoButton from "./lib/HostUndoButton.svelte";
 	import Log from "./lib/Log.svelte";
 	import PlaceConfirm from "./lib/PlaceConfirm.svelte";
 	import Players from "./lib/Players.svelte";
@@ -24,6 +25,7 @@
 			<div class="column turn-column">
 				<div class="controls">
 					<Status {state} seats={store.seats} />
+					<HostUndoButton {store} />
 					<ActionPanel {store} />
 				</div>
 				{#if store.seats.length > 0 && store.replayAt === undefined}

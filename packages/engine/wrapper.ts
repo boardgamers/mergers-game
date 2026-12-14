@@ -79,6 +79,94 @@ export function logLength(data: GameState): number {
 	return data.log.length;
 }
 
+// Compare JSON states structurally: BGS round-trips objects through JSON and may reorder keys.
+// Serialization also excludes transient undefined properties, matching the persisted state format.
+function sameJsonState(a: unknown, b: unknown): boolean {
+	const canonical = (value: unknown): string =>
+		JSON.stringify(value, (_key, item: unknown) =>
+			item !== null && typeof item === "object" && !Array.isArray(item)
+				? Object.fromEntries(Object.entries(item).sort(([left], [right]) => left.localeCompare(right)))
+				: item
+		);
+	return canonical(a) === canonical(b);
+}
+
+/**
+ * A saved multiplayer handoff is reversible only if the entire interval belongs to one real
+ * player and contains no fresh private information or terminal result. Replay is the final
+ * authority: it checks the log against the seed and proves `to` is an actual move boundary.
+ */
+export function canUndoMove(before: GameState, after: GameState, player: number): boolean {
+	try {
+		if (
+			!before ||
+			!after ||
+			!Number.isInteger(player) ||
+			!Number.isInteger(before.players) ||
+			before.players !== after.players ||
+			player < 0 ||
+			player >= before.players ||
+			!before.seed ||
+			before.seed !== after.seed ||
+			before.ended ||
+			after.ended ||
+			before.tentative ||
+			after.tentative ||
+			!Array.isArray(before.log) ||
+			!Array.isArray(after.log) ||
+			!Array.isArray(before.seats) ||
+			!Array.isArray(after.seats) ||
+			!Array.isArray(before.seatOwner) ||
+			!Array.isArray(after.seatOwner) ||
+			before.seats.length !== after.seats.length ||
+			before.seatOwner.length !== before.seats.length ||
+			!sameJsonState(before.seatOwner, after.seatOwner) ||
+			before.seats.some((seat, i) => seat?.dropped || after.seats[i]?.dropped) ||
+			after.log.length <= before.log.length ||
+			!Array.isArray(before.pool) ||
+			!sameJsonState(before.pool, after.pool) ||
+			before.rngCounter !== after.rngCounter
+		) {
+			return false;
+		}
+		const seat = currentSeat(before);
+		const next = currentSeat(after);
+		if (
+			seat === undefined ||
+			next === undefined ||
+			before.seatOwner[seat] !== player ||
+			after.seatOwner[next] === player ||
+			!sameJsonState(before.log, after.log.slice(0, before.log.length))
+		) {
+			return false;
+		}
+		let moved = false;
+		for (const entry of after.log.slice(before.log.length)) {
+			if (entry.type === "move") {
+				if (entry.auto || after.seatOwner[entry.seat] !== player) {
+					return false;
+				}
+				moved = true;
+			} else if (
+				entry.type === "drew" ||
+				entry.type === "bonuses" ||
+				entry.type === "bankTile" ||
+				entry.type === "gameEnd"
+			) {
+				return false;
+			}
+		}
+		if (!moved) {
+			return false;
+		}
+		// Check both the saved result and the exact pre-move position, including private hands,
+		// names and options. A forged log, stripped view or mid-move `to` cannot pass replay.
+		return sameJsonState(replay(after), after) && sameJsonState(replay(after, { to: logLength(before) }), before);
+	} catch {
+		return false;
+	}
+}
+
 export interface LogSliceOptions {
 	player?: number;
 	start?: number;

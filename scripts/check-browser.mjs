@@ -5,6 +5,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { preparedPosition } from "../packages/viewer/src/tutorial/lessons.ts";
+import { checkHostUndo } from "./check-host-undo.mjs";
 
 const base = process.env.ACQUIRE_TEST_URL ?? "http://127.0.0.1:5191";
 const server = process.env.ACQUIRE_TEST_URL
@@ -103,6 +104,10 @@ try {
 	report.diagnostics = await page.evaluate(() => window.acquireDev.viewer.diagnostics(["core", "chat", "replay"]));
 	assert.equal(report.diagnostics.compatible, true);
 	assert.equal(report.diagnostics.recommended.percent, 100);
+	await checkHostUndo({ page, open, settle, output, preparedPosition, locales });
+	report.scenarios.push(
+		"host undo: both message types, source validation, countdown/expiry, pending refresh lock, solo, view guards, private-draft separation"
+	);
 
 	// Setup limits must reach both the localized UI and the engine-backed +/- controls.
 	for (const limit of [3, 4, 5]) {
