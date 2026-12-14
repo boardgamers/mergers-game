@@ -1,7 +1,30 @@
-# Acquire — 13 December 2026
+# Acquire — 14 December 2026
 
-BGS registration: `acquire`, version `1`. Release artifacts: engine `0.0.17`, viewer `0.0.26`.
+BGS registration: `acquire`, version `1`. Release artifacts: engine `0.0.18`, viewer `0.0.27`.
 Source: <https://github.com/boardgamers/mergers-game>. The live game is public; preserve its current visibility when updating.
+
+## Multiplayer async handoff undo (14 December 2026)
+
+- Engine `0.0.18` adds `canUndoMove` for safe, exactly replayable handoffs between BGS
+  players (including four-hands ownership). It rejects stripped or ended states, dropped
+  seats, opponent/automatic actions and any tile draws, bank tiles or bonus reveals across
+  the entire transition. Private drafts, saved-state formats and rules remain unchanged.
+- Viewer `0.0.27` keeps host undo separate from private draft undo: parent-only
+  `undo:available` / `undo:state`, localized countdown and expiry, untimed solo support,
+  and a pending lock released only by actual rollback, host revocation, dispatch failure or
+  timeout. Same-length and longer-log updates do not acknowledge an undo. Replay, analysis,
+  spectators, ended games and unsaved drafts hide the control. All 17 catalogs include the
+  host action. The browser test also caught and fixed the player-table actor lookup during
+  merger-disposal replay, which omits merger decision state.
+- Integrated `origin/main` at `a4bbc39` before release validation. `pnpm check` passed:
+  354 engine tests, 91 viewer tests, formatting, types, builds and lint (three existing
+  warnings). `pnpm test:browser` passed 68 locale/viewport combinations and 24 integration
+  scenarios, including an unrelated opponent update while host undo is pending. Desktop
+  and mobile captures in both themes were inspected. `git diff --check` passed.
+- Publication and activation verification are pending. Fresh live preflight found engine
+  `0.0.17`, viewer bundle `split-9234db59aa3154e9cfca`, public visibility, `meta.bots: true`
+  and `meta.multiplayerUndo: false`. Receipts stay ignored under
+  `release/publish/20261214-multiplayer-undo/`.
 
 ## Two-tile dead tiles at the end of the turn (13 December 2026)
 

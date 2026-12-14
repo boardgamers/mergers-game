@@ -1,6 +1,6 @@
 {
 	"name": "acquire-viewer",
-	"version": "0.0.26",
+	"version": "0.0.27",
 	"private": true,
 	"description": "Browser viewer for Acquire on boardgamers.space",
 	"license": "AGPL-3.0-only",

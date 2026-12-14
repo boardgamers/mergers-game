@@ -48,6 +48,12 @@ Use Node 24 and pnpm 11. Inspect the working tree before editing and preserve un
   for older viewers, tutorials and analysis. The viewer predicts each boundary by running the
   engine's `draftCanContinue` on a throwaway copy of the player's own view (`moveOutcome`), so
   the turn-ending step shows a turn summary first and merger decisions warn when undo stops.
+- Saved-history host undo is separate from private drafts. `canUndoMove` allows only seeded,
+  exactly replayable, non-drawing handoffs with no dropped seats, other-player/automatic moves,
+  bonus or bank-tile reveals, or game end. Four-hands uses BGS player ownership. The host button
+  uses `ctx.undo()`, never a turn move; keep its pending lock across deadline refreshes and
+  same-length/longer-log updates. Only an actual rollback, host revocation, error or timeout
+  releases the lock.
 - Preserve two-player bank mode, four hands, team play and dropped-player behavior when changing rules.
 - BGS bot seats use the wrapper's `moveAI`, which plays one turn with the Monte Carlo search bot
   (`src/mcts.ts`, a fixed sample count so moves repeat) over the heuristic in `src/bot.ts`. Both

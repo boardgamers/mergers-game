@@ -314,7 +314,10 @@ not internal seats. BGS remains responsible for authorization and the async undo
 The viewer uses `onUndoAvailable` and parent-only `undo:available` / `undo:state` messages
 with an absolute `expiresAt` deadline (or `null` for untimed solo undo); its separate
 “Undo last move” button calls `ctx.undo()`, never a private draft move. Deadline refreshes
-cannot unlock a pending request. Drafts, review, replay, analysis, spectators and ended
+cannot unlock a pending request. Only a rollback below the requested log length, host
+revocation, dispatch failure or the 15-second request timeout releases its click lock;
+unrelated same-length or longer saved-state updates do not. Drafts, review, replay,
+analysis, spectators and ended
 games hide this host control. The local harness does not authorize or execute host undo;
 `pnpm test:browser` simulates that host channel against the shipped viewer.
 
