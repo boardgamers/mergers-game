@@ -21,9 +21,21 @@ Source: <https://github.com/boardgamers/mergers-game>. The live game is public; 
   warnings). `pnpm test:browser` passed 68 locale/viewport combinations and 24 integration
   scenarios, including an unrelated opponent update while host undo is pending. Desktop
   and mobile captures in both themes were inspected. `git diff --check` passed.
-- Publication and activation verification are pending. Fresh live preflight found engine
-  `0.0.17`, viewer bundle `split-9234db59aa3154e9cfca`, public visibility, `meta.bots: true`
-  and `meta.multiplayerUndo: false`. Receipts stay ignored under
+- Published source `fc926aa` non-force to GitHub `origin` and Coyo `coyogit`, both `main`
+  and `moon/multiplayer-undo`. Uploaded engine `0.0.18`, then activated viewer `0.0.27`
+  as bundle `split-b1be56b7666bc50c9eaa`. Hosted tarball, JS and CSS bytes match the checked
+  local artifacts; the extracted engine passed safe-handoff replay and blocked-draw checks.
+- Read-only Kubernetes inspection confirmed both serving game-server pods (nodes `coyo`
+  and `bgs-par2-c`) activated the exact uploaded engine URL, key
+  `acquire_1_acquire-engine_0.0.18_26be139ec0ecf690`, by 04:29:23 UTC. The installer changed
+  `meta.multiplayerUndo` from false to true; fresh admin and public game info agree, with
+  `meta.bots: true`, `meta.replay: true`, public visibility and BGS version `1` preserved.
+  The packed revision-3 achievement manifest matches the live manifest. No production
+  games were created or played. Apart from engine package, viewer artifact fields,
+  `meta.multiplayerUndo` and `updatedAt`, all metadata matches the pre-upload snapshot;
+  options, CMS, achievements and unrelated viewer settings were not changed.
+- Engine SHA-256: `20332d32232f9d6164754bb49bf918c602efbf52ed1f7dca3aca73eae78865a8`.
+  Deployment and verification receipts stay ignored under
   `release/publish/20261214-multiplayer-undo/`.
 
 ## Two-tile dead tiles at the end of the turn (13 December 2026)

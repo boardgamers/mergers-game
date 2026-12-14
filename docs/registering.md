@@ -125,15 +125,38 @@ as the raw body. BGS re-encodes it to WebP and returns the metadata with `assets
 fetch that URL anonymously to check it. Upload only keys missing from fresh metadata, and
 never reuse the `achievement-` prefix for private material.
 
-### Verify achievement-engine activation
+### Verify engine activation and capabilities
 
-For engines exporting the optional achievement hooks, read the production host's
-`~/boardgamers-mono/apps/game-server/games/active-engines.json` through authorized,
-read-only SSH access (`ssh bgs` in the current deployment). Compare
-`active.acquire_1.engine` with the exact uploaded artifact and check
-`achievementsProbed: true` plus the expected `achievementManifest`. Check each serving
-host if the deployment becomes multi-host; do not mistake a historical
-`lastAcceptedAchievementManifest` for the active manifest.
+Production now runs multiple game-server pods on Kubernetes. Through authorized, read-only
+cluster access, inspect **every serving pod**, not the old SSH/PM2 installation. The current
+`ssh coyo` account can run `sudo -n kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml`; the `bgs`
+account does not have cluster access. This command prints only pod status and Acquire's
+active engine record, without copying credentials:
+
+```bash
+ssh coyo 'bash -s' <<'SH'
+k() { sudo -n kubectl --kubeconfig=/etc/rancher/k3s/k3s.yaml --request-timeout=8s -n bgs "$@"; }
+k get pods -l app=bgs-game-server -o wide
+for pod in $(k get pods -l app=bgs-game-server -o jsonpath='{.items[*].metadata.name}'); do
+  printf '%s ' "$pod"
+  k exec "$pod" -c game-server -- node -e '
+    const fs = require("fs");
+    const state = JSON.parse(fs.readFileSync("/app/apps/game-server/games/active-engines.json", "utf8"));
+    const active = state.active.acquire_1;
+    if (!active) process.exit(1);
+    console.log(JSON.stringify({key: active.key, engine: active.engine,
+      achievementsProbed: active.achievementsProbed, manifest: active.achievementManifest}));'
+done
+SH
+```
+
+Compare `active.acquire_1.engine` with the **exact uploaded artifact URL and version** in
+every pod, and check `achievementsProbed: true` plus the expected `achievementManifest`.
+Do not mistake a historical `lastAcceptedAchievementManifest` for the active manifest.
+Fetch fresh admin game info too: `meta.multiplayerUndo: true` is installer-probed from
+`canUndoMove` together with replay support, not a setting to force with a metadata PUT.
+That capability alone does not prove all serving pods have switched; verify the active
+records as above. Preserve `meta.bots`, `meta.replay` and unrelated configuration.
 
 Then compare `GET https://boardgamers.space/api/boardgame/acquire/info/1` with the packed
 manifest and inspect <https://boardgamers.space/badges/games/acquire>. The public manifest

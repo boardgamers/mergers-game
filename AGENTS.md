@@ -7,6 +7,8 @@
   installer because the engine exports `moveAI`) since engine 0.0.12 on 21 November 2026. Preserve the live visibility and
   unrelated metadata on updates. Fetch fresh metadata before publishing; this file is not a
   substitute for checking the live configuration.
+- Multiplayer handoff undo is enabled (`meta.multiplayerUndo`, installer-probed from
+  `canUndoMove` plus replay), verified on all serving game-server pods on 14 December 2026.
 - `docs/admin/gameinfo.json` is a bootstrap template. Its `public: false` and blank artifact
   URLs are intentional for initial registration. Never PUT that whole file over the live game.
 - `packages/engine/` contains deterministic rules and the BGS adapter (`wrapper.ts`).
