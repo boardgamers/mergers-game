@@ -73,6 +73,7 @@ export const da: Catalog = {
 	"panel.label": "Din beslutning",
 	"panel.sending": "Sender…",
 	"turn.undo": "Fortryd",
+	"undo.host": "Fortryd seneste træk",
 	"turn.summary": "Gennemse din tur",
 	"turn.end": "Afslut tur",
 	"turn.back": "Tilbage",

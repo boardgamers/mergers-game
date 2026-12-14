@@ -73,6 +73,7 @@ export const zhCN: Catalog = {
 	"panel.label": "你的决定",
 	"panel.sending": "正在发送…",
 	"turn.undo": "撤销",
+	"undo.host": "撤销上一步",
 	"turn.summary": "查看本回合",
 	"turn.end": "结束回合",
 	"turn.back": "返回",

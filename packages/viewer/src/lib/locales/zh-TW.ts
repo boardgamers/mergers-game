@@ -73,6 +73,7 @@ export const zhTW: Catalog = {
 	"panel.label": "你的決定",
 	"panel.sending": "正在傳送…",
 	"turn.undo": "復原",
+	"undo.host": "復原上一步",
 	"turn.summary": "檢視本回合",
 	"turn.end": "結束回合",
 	"turn.back": "返回",

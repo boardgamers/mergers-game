@@ -73,6 +73,7 @@ export const de: Catalog = {
 	"panel.label": "Deine Entscheidung",
 	"panel.sending": "Wird gesendet…",
 	"turn.undo": "Rückgängig",
+	"undo.host": "Letzten Zug rückgängig machen",
 	"turn.summary": "Zug überprüfen",
 	"turn.end": "Zug beenden",
 	"turn.back": "Zurück",

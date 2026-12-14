@@ -73,6 +73,7 @@ export const it: Catalog = {
 	"panel.label": "La tua decisione",
 	"panel.sending": "Invio…",
 	"turn.undo": "Annulla",
+	"undo.host": "Annulla l'ultima mossa",
 	"turn.summary": "Rivedi il turno",
 	"turn.end": "Termina il turno",
 	"turn.back": "Indietro",

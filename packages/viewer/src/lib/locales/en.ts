@@ -78,6 +78,7 @@ export const en = {
 	"panel.label": "Your decision",
 	"panel.sending": "Sending…",
 	"turn.undo": "Undo",
+	"undo.host": "Undo last move",
 	"turn.summary": "Review your turn",
 	"turn.end": "End turn",
 	"turn.back": "Back",

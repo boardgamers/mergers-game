@@ -74,6 +74,7 @@ export const fr: Catalog = {
 	"panel.label": "Votre décision",
 	"panel.sending": "Envoi…",
 	"turn.undo": "Annuler",
+	"undo.host": "Annuler le dernier coup",
 	"turn.summary": "Vérifier votre tour",
 	"turn.end": "Finir le tour",
 	"turn.back": "Retour",

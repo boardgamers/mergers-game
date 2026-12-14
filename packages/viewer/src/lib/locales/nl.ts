@@ -73,6 +73,7 @@ export const nl: Catalog = {
 	"panel.label": "Jouw beslissing",
 	"panel.sending": "Versturen…",
 	"turn.undo": "Ongedaan maken",
+	"undo.host": "Laatste zet ongedaan maken",
 	"turn.summary": "Controleer je beurt",
 	"turn.end": "Beurt beëindigen",
 	"turn.back": "Terug",

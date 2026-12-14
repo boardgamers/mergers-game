@@ -73,6 +73,7 @@ export const hi: Catalog = {
 	"panel.label": "आपका निर्णय",
 	"panel.sending": "भेजा जा रहा है…",
 	"turn.undo": "पूर्ववत करें",
+	"undo.host": "पिछली चाल पूर्ववत करें",
 	"turn.summary": "अपनी बारी जाँचें",
 	"turn.end": "बारी समाप्त करें",
 	"turn.back": "वापस",

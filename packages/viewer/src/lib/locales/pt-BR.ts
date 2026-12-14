@@ -73,6 +73,7 @@ export const ptBR: Catalog = {
 	"panel.label": "Sua decisão",
 	"panel.sending": "Enviando…",
 	"turn.undo": "Desfazer",
+	"undo.host": "Desfazer última jogada",
 	"turn.summary": "Revise seu turno",
 	"turn.end": "Encerrar turno",
 	"turn.back": "Voltar",

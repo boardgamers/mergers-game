@@ -73,6 +73,7 @@ export const fa: Catalog = {
 	"panel.label": "تصمیم شما",
 	"panel.sending": "در حال ارسال…",
 	"turn.undo": "واگرد",
+	"undo.host": "واگرداندن آخرین حرکت",
 	"turn.summary": "مرور نوبت",
 	"turn.end": "پایان نوبت",
 	"turn.back": "بازگشت",

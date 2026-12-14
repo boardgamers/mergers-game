@@ -73,6 +73,7 @@ export const el: Catalog = {
 	"panel.label": "Η απόφασή σου",
 	"panel.sending": "Αποστολή…",
 	"turn.undo": "Αναίρεση",
+	"undo.host": "Αναίρεση τελευταίας κίνησης",
 	"turn.summary": "Έλεγχος γύρου",
 	"turn.end": "Τέλος γύρου",
 	"turn.back": "Πίσω",

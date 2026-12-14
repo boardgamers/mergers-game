@@ -73,6 +73,7 @@ export const ru: Catalog = {
 	"panel.label": "Ваше решение",
 	"panel.sending": "Отправка…",
 	"turn.undo": "Отменить",
+	"undo.host": "Отменить последний ход",
 	"turn.summary": "Проверьте ход",
 	"turn.end": "Закончить ход",
 	"turn.back": "Назад",

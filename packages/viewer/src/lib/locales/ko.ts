@@ -73,6 +73,7 @@ export const ko: Catalog = {
 	"panel.label": "내 결정",
 	"panel.sending": "보내는 중…",
 	"turn.undo": "되돌리기",
+	"undo.host": "마지막 수 되돌리기",
 	"turn.summary": "턴 확인",
 	"turn.end": "턴 끝내기",
 	"turn.back": "뒤로",

@@ -73,6 +73,7 @@ export const vi: Catalog = {
 	"panel.label": "Quyết định của bạn",
 	"panel.sending": "Đang gửi…",
 	"turn.undo": "Hoàn tác",
+	"undo.host": "Hoàn tác nước đi cuối",
 	"turn.summary": "Xem lại lượt",
 	"turn.end": "Kết thúc lượt",
 	"turn.back": "Quay lại",

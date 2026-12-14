@@ -74,6 +74,7 @@ export const ro: Catalog = {
 	"panel.label": "Decizia ta",
 	"panel.sending": "Se trimite…",
 	"turn.undo": "Anulează",
+	"undo.host": "Anulează ultima mutare",
 	"turn.summary": "Verifică tura",
 	"turn.end": "Încheie tura",
 	"turn.back": "Înapoi",

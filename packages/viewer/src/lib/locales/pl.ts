@@ -73,6 +73,7 @@ export const pl: Catalog = {
 	"panel.label": "Twoja decyzja",
 	"panel.sending": "Wysyłanie…",
 	"turn.undo": "Cofnij",
+	"undo.host": "Cofnij ostatni ruch",
 	"turn.summary": "Sprawdź swoją turę",
 	"turn.end": "Zakończ turę",
 	"turn.back": "Wstecz",
