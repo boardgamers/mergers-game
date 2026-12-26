@@ -66,6 +66,7 @@ export const zhTW: Catalog = {
 	"status.dispose": "{name}：出售、兌換或保留 {chain} 股票",
 	"status.buy": "{name}：購買股票",
 	"status.gameOver": "遊戲結束",
+	"status.cancelled": "遊戲已取消",
 	"status.yourDecision": "輪到你決定",
 	"status.announced": "已宣布結束遊戲，本回合結束後遊戲結束。",
 	"status.replay": "重播：第 {turn} 回合",

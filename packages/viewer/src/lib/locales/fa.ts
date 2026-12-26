@@ -66,6 +66,7 @@ export const fa: Catalog = {
 	"status.dispose": "{name} باید سهام {chain} را بفروشد، معاوضه کند یا نگه دارد",
 	"status.buy": "{name} باید سهام بخرد",
 	"status.gameOver": "پایان بازی",
+	"status.cancelled": "بازی لغو شد",
 	"status.yourDecision": "تصمیم شما",
 	"status.announced": "پایان بازی اعلام شده است؛ بازی بعد از این نوبت تمام می‌شود.",
 	"status.replay": "بازپخش: نوبت {turn}",

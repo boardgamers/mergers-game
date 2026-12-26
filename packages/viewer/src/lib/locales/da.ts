@@ -66,6 +66,7 @@ export const da: Catalog = {
 	"status.dispose": "{name} skal sælge, bytte eller beholde {chain}-aktier",
 	"status.buy": "{name} skal købe aktier",
 	"status.gameOver": "Spillet er slut",
+	"status.cancelled": "Spillet er aflyst",
 	"status.yourDecision": "din beslutning",
 	"status.announced": "Spillets afslutning er meldt; spillet slutter efter denne tur.",
 	"status.replay": "Genafspilning: tur {turn}",

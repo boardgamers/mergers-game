@@ -3,6 +3,7 @@ import { activeChains, chainSize, connectedLoose } from "./board.js";
 import { computeBonuses } from "./bonuses.js";
 import { bonusAmounts, sharePrice, soleBonus } from "./prices.js";
 import type { GameState } from "./types.js";
+import { settled } from "./lifecycle.js";
 
 export interface NetWorth {
 	cash: number;
@@ -13,17 +14,17 @@ export interface NetWorth {
 
 /**
  * Public liquidation estimate, without inspecting hands, future draws or random state. It needs
- * per-chain holdings, so it exists only with fully public holdings or after the game.
+ * per-chain holdings, so it exists only with fully public holdings or after a settled finish.
  */
 export function projectedNetWorth(state: GameState): NetWorth[] | undefined {
-	if (!state.ended && !state.options.publicHoldings) {
+	if (state.cancelled === true || (!settled(state) && !state.options.publicHoldings)) {
 		return undefined;
 	}
 	if (state.seats.some((seat) => seat.cash < 0 || Object.values(seat.shares).some((count) => count < 0))) {
 		return undefined;
 	}
 	const worth = state.seats.map((seat) => ({ cash: seat.cash, stock: 0, bonuses: 0, total: seat.cash }));
-	if (state.ended) {
+	if (settled(state)) {
 		return worth; // Final sales and bonuses are already in cash.
 	}
 	const m = state.merger;

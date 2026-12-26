@@ -66,6 +66,7 @@ export const el: Catalog = {
 	"status.dispose": "{name}: πώληση, ανταλλαγή ή διατήρηση μετοχών {chain}",
 	"status.buy": "{name}: αγορά μετοχών",
 	"status.gameOver": "Τέλος παιχνιδιού",
+	"status.cancelled": "Το παιχνίδι ακυρώθηκε",
 	"status.yourDecision": "η απόφασή σου",
 	"status.announced": "Ανακοινώθηκε το τέλος του παιχνιδιού· τελειώνει μετά από αυτόν τον γύρο.",
 	"status.replay": "Επανάληψη: γύρος {turn}",

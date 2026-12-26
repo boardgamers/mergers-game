@@ -1,4 +1,5 @@
 export * from "./src/types.js";
+export * from "./src/lifecycle.js";
 export * from "./src/config.js";
 export * from "./src/tiles.js";
 export * from "./src/prices.js";
@@ -18,10 +19,10 @@ export * from "./src/bank.js";
 export * from "./src/options.js";
 export * from "./src/autoplay.js";
 export * from "./src/view.js";
+export { logWindowStart } from "./src/limited-log.js";
 export * from "./src/replay.js";
 export * from "./src/position.js";
 export * from "./src/simple.js";
-export { logWindowStart } from "./src/limited-log.js";
 export {
 	blockedThisTurn,
 	secondPlacementDue,

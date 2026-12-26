@@ -128,9 +128,9 @@ export function achievements(data: GameState): SeatAchievements[] {
 	) {
 		return [];
 	}
-	// These are not native Acquire fields; fail closed if a host supplies explicit markers.
+	// Fail closed if a host supplies explicit platform markers.
 	const markers = data as GameState & Record<string, unknown>;
-	if (["cancelled", "canceled", "analysis", "practice", "tutorial"].some((key) => markers[key] === true)) {
+	if (["canceled", "analysis", "practice", "tutorial"].some((key) => markers[key] === true)) {
 		return [];
 	}
 	if (data.log.at(-1)?.type !== "result" || !data.log.some((entry) => entry.type === "gameEnd")) {

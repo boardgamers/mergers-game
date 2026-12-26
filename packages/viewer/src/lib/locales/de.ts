@@ -66,6 +66,7 @@ export const de: Catalog = {
 	"status.dispose": "{name} verkauft, tauscht oder behält {chain}-Aktien",
 	"status.buy": "{name} kauft Aktien",
 	"status.gameOver": "Spielende",
+	"status.cancelled": "Spiel abgebrochen",
 	"status.yourDecision": "deine Entscheidung",
 	"status.announced": "Das Spielende wurde angekündigt; das Spiel endet nach diesem Zug.",
 	"status.replay": "Wiederholung: Zug {turn}",

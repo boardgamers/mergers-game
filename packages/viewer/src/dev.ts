@@ -119,9 +119,11 @@ if (params.has("tutorial")) {
 		}
 		emitter.emit("player", { index: viewAs });
 		emitter.emit("state", engine.stripSecret(structuredClone(state), viewAs));
-		status.textContent = state.ended
-			? "Game over"
-			: `Move ${state.log.filter((e) => e.type === "move" && !e.auto).length} · acting: ${NAMES[acting ?? 0]}`;
+		status.textContent = state.cancelled
+			? "Game cancelled"
+			: state.ended
+				? "Game over"
+				: `Move ${state.log.filter((e) => e.type === "move" && !e.auto).length} · acting: ${NAMES[acting ?? 0]}`;
 		scheduleBot();
 	}
 

@@ -408,7 +408,8 @@ Each viewer must only receive information their player is entitled to.
   spectator gets this same window, wherever they sit, and it always reaches back at least to
   the start of their own previous turn. Setup entries (options, turn order) stay visible.
   Earlier entries are replaced by placeholders, keeping the log's length. The whole log is
-  revealed when the game ends, and replay is only available after that.
+  revealed after a settled finish, and replay is only available after that. Early-drop
+  cancellation keeps the limited window.
   **[DECISION]** Bot seats remember older entries the way a player might, imperfectly: each
   holdings event (founding, buying, swapping, selling, merger payouts and disposals) that has
   left the window is recalled with a chance that falls every round, at a rate that differs
@@ -424,6 +425,10 @@ Each viewer must only receive information their player is entitled to.
   shares retain their sale value. The survivor uses its known post-merger size.
   Team scores combine both seats; four-hands scores use the richest controlled seat.
   These are estimates during play; final scores remain the actual settled cash.
+
+A settled finish reveals cash and holdings at every visibility level. Early-drop cancellation
+is not a settled finish: it preserves the configured visibility, private hands and pool order,
+and produces no final scores, rankings or net-worth forecast.
 
 Hidden information must be stripped on the engine side, not merely hidden in the viewer.
 
@@ -518,7 +523,7 @@ options are ignored and logged like other inapplicable options (§15).
   ignored), other players' purchases appear in views and in BGS's last-move text only as
   "bought stock", and the bank's stock is shown only up to the purchase limit ("3+"), which
   is all a buyer needs. Merger payouts and disposals stay public, as players reveal their
-  holdings then. Everything is revealed when the game ends.
+  holdings then. Everything is revealed after a settled finish, not an early-drop cancellation.
 - **Funding trade:** a player who cannot afford the shares they want may hand over shares of
   one other active chain toward the price, at its current value, giving only the fewest
   shares that cover the shortfall; any change comes back in cash and is always less than one

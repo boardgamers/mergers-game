@@ -11,6 +11,7 @@ import {
 	secondPlacementDue,
 	tileLabel,
 } from "acquire-engine";
+
 import { formatMoney, joinList, translate, type Locale, type MessageKey, type Params } from "./i18n.ts";
 
 /** Text helpers for one language. Components get theirs from the store, so they follow BGS. */
@@ -46,6 +47,9 @@ export function seatName(state: GameState, seat: number, lang: Lang): string {
 
 /** Who must act now and on what, in plain words. */
 export function pendingDecision(state: GameState, lang: Lang): string {
+	if (state.cancelled === true) {
+		return lang.t("status.cancelled");
+	}
 	if (state.ended) {
 		return lang.t("status.gameOver");
 	}

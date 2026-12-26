@@ -69,6 +69,7 @@ export const en = {
 	"status.dispose": "{name} to sell, trade or hold {chain} stock",
 	"status.buy": "{name} to buy shares",
 	"status.gameOver": "Game over",
+	"status.cancelled": "Game cancelled",
 	"status.yourDecision": "your decision",
 	"status.announced": "The end of the game has been announced; it ends after this turn.",
 	"status.replay": "Replay: turn {turn}",

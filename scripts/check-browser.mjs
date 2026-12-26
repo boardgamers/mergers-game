@@ -300,6 +300,49 @@ try {
 	}
 	report.scenarios.push("limited log: players/four hands/spectators, live replay lock and full replay after game end");
 
+	// Early cancellation is not a scored finish and must not reveal private holdings.
+	for (const width of [1280, 390]) {
+		await page.setViewportSize({ width, height: 900 });
+		await open("players=3&hotseat=0&view=0&edition=lloyds&limitedLog=1");
+		await page.evaluate(() => {
+			const { engine, state, load } = window.acquireDev;
+			engine.dropPlayer(state, 2);
+			load(state);
+		});
+		await settle();
+		assert.equal(await page.locator(".status .pending").innerText(), "Game cancelled");
+		assert.equal(await page.locator(".status .results").count(), 0);
+		assert.equal(await page.locator(".status .summary").count(), 0);
+		assert.equal(await page.locator(".summary-host").count(), 0);
+		assert.equal(await page.locator(".net-worth").count(), 0);
+		const beforeReplay = await page.locator("main").innerText();
+		await page.evaluate(() => {
+			window.acquireDev.emitter.emit("replay:start");
+			window.acquireDev.emitter.emit("replay:to", 0);
+		});
+		await settle();
+		assert.equal(await page.locator("main").innerText(), beforeReplay, "cancelled games never enter replayView");
+		assert.equal(await page.locator(".status .results").count(), 0);
+		await page.evaluate(() => window.acquireDev.emitter.emit("replay:end"));
+		const privacy = await page.evaluate(() => {
+			const { engine, state } = window.acquireDev;
+			const spectator = engine.stripSecret(state, undefined);
+			return {
+				cash: spectator.seats[1].cash,
+				shares: spectator.seats[1].shares.tower,
+				bank: spectator.bank.tower,
+				fullBank: state.bank.tower,
+			};
+		});
+		assert.equal(privacy.cash, -1);
+		assert.equal(privacy.shares, -1);
+		assert.ok(privacy.bank <= 3 && privacy.fullBank > 3);
+		await page.screenshot({ path: fileURLToPath(new URL(`cancelled-${width}.png`, output)), fullPage: true });
+	}
+	report.scenarios.push(
+		"early cancellation: localized status, no winner/summary/forecast/replay, private holdings and Lloyd's bank cap"
+	);
+
 	// Optional swaps are private drafts, with one shared allowance and separate purchases.
 	for (const width of [1280, 390, 320]) {
 		await page.setViewportSize({ width, height: 900 });

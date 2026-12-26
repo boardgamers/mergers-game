@@ -66,6 +66,7 @@ export const ru: Catalog = {
 	"status.dispose": "{name}: продать, обменять или оставить акции {chain}",
 	"status.buy": "{name}: купить акции",
 	"status.gameOver": "Игра окончена",
+	"status.cancelled": "Игра отменена",
 	"status.yourDecision": "ваше решение",
 	"status.announced": "Объявлен конец игры; она закончится после этого хода.",
 	"status.replay": "Повтор: ход {turn}",

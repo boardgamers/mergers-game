@@ -1,5 +1,6 @@
 import { CHAIN_IDS } from "./config.js";
 import { visibleLog } from "./limited-log.js";
+import { settled } from "./lifecycle.js";
 import { holdingsVisibility, sharePurchaseLimit, type HoldingsVisibility } from "./options.js";
 import type { GameState, LogEntry, Shares } from "./types.js";
 
@@ -13,9 +14,9 @@ export function seatsOf(state: GameState, player: number | undefined): number[] 
 	return state.seatOwner.flatMap((owner, seat) => (owner === player ? [seat] : []));
 }
 
-/** The holdings level everyone sees now: all of them once the game has ended. */
+/** The holdings level everyone sees now: all of them once the game has settled. */
 export function visibilityNow(state: GameState): HoldingsVisibility {
-	return state.ended ? "public" : holdingsVisibility(state.options);
+	return settled(state) ? "public" : holdingsVisibility(state.options);
 }
 
 /**
@@ -42,7 +43,7 @@ export function maskHoldings(
  * rules.md §13: the state as `player` may see it (undefined for a spectator). Hidden numbers
  * are replaced by HIDDEN so the shape stays the same. Hands and the pool order are always
  * private; other seats' cash and holdings are shown as far as the holdings level allows
- * (maskHoldings), and fully once the game has ended. With limitedLog, older log entries are
+ * (maskHoldings), and fully once the game has settled. With limitedLog, older log entries are
  * replaced. The seed is removed because it determines the pool order.
  */
 export function viewFor(state: GameState, player: number | undefined): GameState {
@@ -68,9 +69,9 @@ export function viewFor(state: GameState, player: number | undefined): GameState
 	};
 }
 
-/** Lloyd's keeps purchases and the bank's stock secret until the game ends (rules.md §17.1). */
+/** Lloyd's keeps purchases and the bank's stock secret until a settled finish (rules.md §17.1). */
 function lloydsSecret(state: GameState): boolean {
-	return state.options.edition === "lloyds" && !state.ended;
+	return state.options.edition === "lloyds" && !settled(state);
 }
 
 /**

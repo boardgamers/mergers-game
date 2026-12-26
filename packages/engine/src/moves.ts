@@ -221,19 +221,28 @@ export function remainingPlayers(state: GameState): number {
  * cancels without scoring or automatic play. Later, if that leaves one player or none, the
  * game ends and is scored immediately; otherwise dropped seats are played automatically.
  */
-export function dropPlayerSeats(state: GameState, player: number, cancelEarly = true): GameState {
+export function dropPlayerSeats(
+	state: GameState,
+	player: number,
+	cancelEarly = true,
+	markCancellation = cancelEarly
+): GameState {
 	const seats = state.seatOwner.flatMap((owner, seat) => (owner === player ? [seat] : []));
 	if (seats.length === 0) {
 		throw new Error(`Unknown player ${player}`);
 	}
+	if (state.tentative) {
+		throw new Error("Drop the player from the last saved state, not a turn draft");
+	}
 	if (state.ended || seats.every((seat) => state.seats[seat]!.dropped)) {
 		return state;
 	}
+	const cancelling = cancelEarly && round(state) <= 1;
 	for (const seat of seats) {
 		state.seats[seat]!.dropped = true;
-		state.log.push({ type: "dropped", seat });
+		state.log.push({ type: "dropped", seat, ...(cancelling && markCancellation ? { cancelled: true as const } : {}) });
 	}
-	if (cancelEarly && round(state) <= 1) {
+	if (cancelling) {
 		state.merger = null;
 		state.pendingTile = null;
 		state.phase = "ended";

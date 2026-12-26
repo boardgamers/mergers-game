@@ -13,7 +13,7 @@
 	const replayTurn = $derived(game.log.filter((entry) => entry.type === "turn").length);
 	const yourMove = $derived(!replaying && seats.includes(currentSeat(game) ?? -1));
 	const results = $derived(
-		game.ended
+		game.ended && game.cancelled !== true
 			? playerScores(game)
 					.map((score, player) => ({
 						player,
@@ -44,7 +44,7 @@
 	{#if !replaying && game.endAnnounced !== null && !game.ended}
 		<p class="note">{t("status.announced")}</p>
 	{/if}
-	{#if !replaying && game.ended}
+	{#if !replaying && game.ended && game.cancelled !== true}
 		<ol class="results">
 			{#each results as result (result.player)}
 				<li>
@@ -59,7 +59,7 @@
 		</button>
 	{/if}
 </section>
-{#if summaryOpen && game.ended && !replaying}
+{#if summaryOpen && game.ended && game.cancelled !== true && !replaying}
 	<GameSummary state={game} onclose={closeSummary} />
 {/if}
 

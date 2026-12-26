@@ -116,13 +116,13 @@ Your tiles are private. By default, each player's cash and shares are private to
 - **Cash and total share count:** everyone's exact cash and how many shares they hold in total are shown, but not which chains they are in.
 - **Everything (public holdings):** everyone's cash and shares are shown, along with an estimated net worth.
 
-Everything is shown once the game ends.
+Everything is shown after a settled finish. Early-drop cancellation preserves the configured visibility instead.
 
 ### Limited game log
 
-Much of Acquire is remembering who bought what. If the game uses **Limited game log**, the log only shows the current turn and the full round of turns before it: one turn for each seat, so you always see what every other player did since your last turn. Everyone, including spectators, sees the same part of the log. A merger in progress is always shown in full. The full log opens up once the game ends.
+Much of Acquire is remembering who bought what. If the game uses **Limited game log**, the log only shows the current turn and the full round of turns before it: one turn for each seat, so you always see what every other player did since your last turn. Everyone, including spectators, sees the same part of the log. A merger in progress is always shown in full. The full log opens up after a settled finish; early-drop cancellation keeps the limited window.
 
-Because replaying the game would show the full history, replay is only available after the game ends when this setting is on.
+Because replaying the game would show the full history, replay is only available after a settled finish when this setting is on, not after early-drop cancellation.
 
 ## House rules
 
@@ -209,7 +209,7 @@ changes only what is listed here. Setup options an edition replaces are ignored,
 
 - Nobody may track stock on paper: everyone's holdings stay hidden, other players' purchases
   show only as "bought stock", and the bank's stock shows only as "3+" until fewer remain.
-  Everything is revealed at the end.
+  Everything is revealed after a settled finish, not an early-drop cancellation.
 - If you can't afford the shares you want, you may pay part of the price with shares of
   one other chain, at its current price, handing over only as many as you need. Any change
   comes back in cash.

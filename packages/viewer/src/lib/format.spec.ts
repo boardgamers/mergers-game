@@ -1,8 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { initGame, type LogEntry } from "acquire-engine";
-import { describeEntry, describeEntryParts, langFor } from "./format.ts";
+import { describeEntry, describeEntryParts, langFor, pendingDecision } from "./format.ts";
 import { LOCALES } from "./i18n.ts";
+
+test("cancelled games have a localized status instead of a scored game-over result", () => {
+	const state = initGame(3, {}, "cancelled-status");
+	state.ended = true;
+	state.cancelled = true;
+	for (const locale of LOCALES) {
+		const lang = langFor(locale);
+		assert.equal(pendingDecision(state, lang), lang.t("status.cancelled"), locale);
+		assert.notEqual(pendingDecision(state, lang), lang.t("status.gameOver"), locale);
+	}
+	state.cancelled = undefined;
+	assert.equal(pendingDecision(state, langFor("en")), "Game over");
+});
 
 test("styled log preserves translations, lists and cash formatting", () => {
 	const state = initGame(3, {}, "log-colors");

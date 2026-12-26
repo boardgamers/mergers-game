@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { HIDDEN, initGame, legalMoves, applyMove, currentSeat, type GameState } from "acquire-engine";
+import { dropPlayerSeats, HIDDEN, initGame, legalMoves, applyMove, currentSeat, type GameState } from "acquire-engine";
 import { replayView } from "./replay.ts";
 
 function played(options: Record<string, unknown>): GameState {
@@ -29,4 +29,13 @@ test("replay positions show other seats' holdings only as far as the holdings le
 	}
 	const open = played({ holdingsVisibility: "public" });
 	assert.deepEqual(replayView(open, 0, at(open)).seats[1]!.shares, open.seats[1]!.shares);
+});
+
+test("cancelled games refuse scored replay instead of reconstructing a misleading position", () => {
+	for (const options of [{}, { limitedLog: true }, { edition: "lloyds" }, { edition: "1962" }]) {
+		const state = initGame(3, options, `cancel-replay-${JSON.stringify(options)}`);
+		dropPlayerSeats(state, 2);
+		assert.equal(state.cancelled, true);
+		assert.throws(() => replayView(state, 0, state.log.length), /no scored replay/);
+	}
 });

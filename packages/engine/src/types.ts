@@ -66,7 +66,7 @@ export type BankHolding = { tile: Tile | null; shares: number; amount: number };
 export type LogEntry =
 	| { type: "init"; players: number; seats: number; options: GameOptions; rawOptions: Record<string, unknown> }
 	| { type: "optionIgnored"; option: string; value: unknown; reason: string }
-	| { type: "dropped"; seat: number }
+	| { type: "dropped"; seat: number; cancelled?: true }
 	| { type: "turnOrder"; tiles: Tile[]; first: number }
 	/** rules.md §17.3: the 1962 opening deal of stock, each seat's holdings afterwards. */
 	| { type: "dealt"; shares: Shares[]; bank: Shares }

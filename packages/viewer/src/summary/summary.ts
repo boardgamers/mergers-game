@@ -1,6 +1,7 @@
 // Endgame summary: folds a finished game's log into per-seat money, stock, merger and chain
 // statistics. Every figure comes from committed log events, so it works for any saved game. It is
-// shown only once the game has ended, when every holding is public and the whole log is visible.
+// shown only after a settled finish, when every holding is public and the whole log is visible;
+// early-drop cancellation has no scored summary.
 import {
 	bonusAmounts,
 	CHAIN_IDS,

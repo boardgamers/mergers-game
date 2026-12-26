@@ -2,8 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as wrapper from "../wrapper.js";
 import { legalMoves } from "./legal.js";
+import { logWindowStart } from "./limited-log.js";
 import { applyMove, dropPlayerSeats } from "./moves.js";
+import { projectedNetWorth } from "./net-worth.js";
 import { playerRankings, playerScores } from "./scoring.js";
+import { simpleLineAt } from "./simple.js";
+import { HIDDEN, visibilityNow } from "./view.js";
 import { chainAt, checkInvariants, scenario, t } from "./test/helpers.js";
 import type { GameState } from "./types.js";
 
@@ -47,7 +51,7 @@ function assertCancelled(state: GameState, before: GameState, player: number): v
 	);
 	assert.deepEqual(
 		state.log.slice(before.log.length),
-		state.seatOwner.flatMap((owner, seat) => (owner === player ? [{ type: "dropped", seat }] : []))
+		state.seatOwner.flatMap((owner, seat) => (owner === player ? [{ type: "dropped", seat, cancelled: true }] : []))
 	);
 	assert.deepEqual(wrapper.achievements(state), []);
 	assert.equal(wrapper.canLaunchAnalysisMode(state), false);
@@ -148,6 +152,54 @@ test("wrapper: a late drop leaving one player is still scored as a forfeit, not 
 	assert.deepEqual(wrapper.createAnalysis(state, { to: state.log.length, sourceEnded: true }), state);
 });
 
+test("wrapper: mixed legacy auto-play and new cancellation replay per marked drop", () => {
+	const state = wrapper.init(4, [], {}, "mixed-legacy-cancel");
+	dropPlayerSeats(state, 3, false);
+	const afterLegacyDrop = wrapper.logLength(state);
+	assert.equal(state.ended, false);
+	assert.ok(state.log.some((entry) => entry.type === "move" && entry.auto === true));
+	playTurn(state);
+	const beforeCancellation = wrapper.logLength(state);
+	wrapper.dropPlayer(state, 2);
+	assert.equal(wrapper.cancelled(state), true);
+	assert.deepEqual(wrapper.replay(structuredClone(state)), state);
+	assert.deepEqual(wrapper.replay(state, { to: afterLegacyDrop }).log, state.log.slice(0, afterLegacyDrop));
+	const beforeDrop = wrapper.replay(state, { to: beforeCancellation });
+	assert.equal(beforeDrop.ended, false);
+	assert.equal(beforeDrop.cancelled, undefined);
+	assert.equal(beforeDrop.seats[3]!.dropped, true);
+	assert.equal(beforeDrop.seats[2]!.dropped, false);
+	assert.deepEqual(beforeDrop.log, state.log.slice(0, beforeCancellation));
+});
+
+test("wrapper: previous unmarked cancellation saves replay only at their terminal drop group", () => {
+	for (const options of [{}, { twoPlayerMode: "fourHands" }]) {
+		const state = wrapper.init(2, [], options, `previous-cancel-${JSON.stringify(options)}`);
+		dropPlayerSeats(state, 0, true, false);
+		assert.equal(state.cancelled, true);
+		assert.deepEqual(wrapper.replay(structuredClone(state)), state);
+		const before = state.log.findIndex((entry) => entry.type === "dropped");
+		const live = wrapper.replay(state, { to: before });
+		assert.equal(live.ended, false);
+		assert.equal(live.cancelled, undefined);
+		assert.ok(live.seats.every((seat) => !seat.dropped));
+		if (options.twoPlayerMode === "fourHands") {
+			assert.throws(() => wrapper.replay(state, { to: before + 1 }), /not between two moves/);
+		}
+	}
+
+	const mixed = wrapper.init(4, [], {}, "previous-mixed-cancel");
+	dropPlayerSeats(mixed, 3, false);
+	dropPlayerSeats(mixed, 2, true, false);
+	assert.deepEqual(wrapper.replay(structuredClone(mixed)), mixed);
+	const terminal = mixed.log.map((entry) => entry.type).lastIndexOf("dropped");
+	const live = wrapper.replay(mixed, { to: terminal });
+	assert.equal(live.ended, false);
+	assert.equal(live.cancelled, undefined);
+	assert.equal(live.seats[3]!.dropped, true);
+	assert.equal(live.seats[2]!.dropped, false);
+});
+
 test("wrapper: historical round-1 drops without a cancellation marker replay with legacy behavior", () => {
 	const state = wrapper.init(2, [], {}, "historical-early-drop");
 	dropPlayerSeats(state, 1, false);
@@ -155,6 +207,111 @@ test("wrapper: historical round-1 drops without a cancellation marker replay wit
 	assert.equal(state.ended, true);
 	assert.equal(state.log.at(-1)?.type, "result");
 	assert.deepEqual(wrapper.replay(structuredClone(state)), state);
+});
+
+test("wrapper: a tentative drop is rejected rather than persisting an unsaveable private preview", () => {
+	const saved = scenario({ board: { "1A": "loose" }, hands: [["2A", "12I"], ["10G"], ["8E"]] });
+	const preview = wrapper.move(
+		saved,
+		{
+			type: "turn",
+			from: saved.log.length,
+			moves: [
+				{ type: "place", tile: "2A" },
+				{ type: "found", chain: "tower" },
+			],
+		},
+		0
+	);
+	assert.ok(preview.tentative);
+	const before = structuredClone(preview);
+	assert.throws(() => wrapper.dropPlayer(preview, 2), /last saved state/);
+	assert.deepEqual(preview, before);
+	assert.equal(wrapper.toSave(preview), undefined);
+	const cancelled = wrapper.dropPlayer(structuredClone(saved), 2);
+	assert.equal(wrapper.cancelled(cancelled), true);
+	assert.equal(cancelled.tentative, undefined);
+	assert.equal(wrapper.toSave(cancelled), cancelled);
+	assert.equal(
+		cancelled.log.some((entry) => entry.type === "founded"),
+		false,
+		"no draft move leaks"
+	);
+});
+
+test("wrapper: cancellation preserves every configured holdings visibility and projection", () => {
+	for (const raw of [
+		{},
+		{ holdingsVisibility: "cash" },
+		{ holdingsVisibility: "cashAndShareCount" },
+		{ holdingsVisibility: "public" },
+		{ publicHoldings: true },
+	]) {
+		const state = wrapper.init(3, [], raw, `cancel-visibility-${JSON.stringify(raw)}`);
+		state.seats[1]!.cash = 4100;
+		state.seats[1]!.shares.tower = 3;
+		state.bank.tower -= 3;
+		const before = wrapper.stripSecret(state, 0);
+		wrapper.dropPlayer(state, 2);
+		const spectator = wrapper.stripSecret(state, undefined);
+		const opponent = wrapper.stripSecret(state, 0);
+		for (const view of [spectator, opponent]) {
+			assert.deepEqual(view.seats[1], before.seats[1], JSON.stringify(raw));
+			assert.deepEqual(view.bank, before.bank, JSON.stringify(raw));
+			assert.equal(view.seats[1]!.cash === HIDDEN, visibilityNow(state) === "private");
+			assert.equal(view.seats[1]!.shares.tower === HIDDEN, visibilityNow(state) !== "public");
+			assert.equal(projectedNetWorth(view), undefined, JSON.stringify(raw));
+			assert.deepEqual(wrapper.scores(view), [0, 0, 0]);
+		}
+		assert.equal(
+			spectator.seats[2]!.cash === HIDDEN,
+			visibilityNow(state) === "private",
+			"the dropped seat keeps the configured visibility"
+		);
+	}
+});
+
+test("wrapper: early cancellation preserves limited-log policy and Lloyd's secrets", () => {
+	const limited = wrapper.init(4, [], { limitedLog: true }, "cancel-limited-window");
+	const limitedWindow = logWindowStart(limited);
+	wrapper.dropPlayer(limited, 3);
+	assert.equal(logWindowStart(limited), limitedWindow);
+	assert.equal(wrapper.cancelled(limited), true);
+	assert.deepEqual(wrapper.stripSecret(limited, 0).log, limited.log);
+
+	for (const limitedLog of [false, true]) {
+		const state = scenario({
+			board: chainAt("tower", ["1A", "2A"]),
+			hands: [["3A"], ["12I"], ["11G"]],
+			options: { edition: "lloyds", limitedLog },
+		});
+		applyMove(state, { type: "place", tile: "3A" }, 0);
+		assert.equal(state.phase, "buy");
+		applyMove(state, { type: "buy", shares: { tower: 1 } }, 0);
+		assert.ok(state.log.some((entry) => entry.type === "bought" && entry.seat === 0));
+		const before = wrapper.stripSecret(state, 0);
+		const beforeSlice = wrapper.logSlice(state);
+		const window = logWindowStart(state);
+		wrapper.dropPlayer(state, 2);
+		const view = wrapper.stripSecret(state, 0);
+		assert.deepEqual(view.bank, before.bank);
+		assert.ok(Object.values(view.bank).every((count) => count <= 3));
+		assert.deepEqual(view.seats[1], before.seats[1]);
+		assert.deepEqual(view.log.slice(0, before.log.length), before.log);
+		assert.equal(logWindowStart(state), window);
+		const slice = wrapper.logSlice(state);
+		assert.deepEqual(
+			slice.log.slice(0, beforeSlice.log.length).map(({ simple: _, ...entry }) => entry),
+			beforeSlice.log.map(({ simple: _, ...entry }) => entry)
+		);
+		const bought = state.log.findIndex((entry) => entry.type === "bought");
+		assert.match(simpleLineAt(state, bought), /bought stock/);
+		assert.doesNotMatch(simpleLineAt(state, bought), /\$\d/);
+		const own = view.log[bought]!;
+		assert.ok(own.type === "bought" && own.hidden !== true, "players see their own purchase");
+		const spectator = wrapper.stripSecret(state, undefined).log[bought]!;
+		assert.ok(spectator.type === "bought" && spectator.hidden === true && spectator.cost === HIDDEN);
+	}
 });
 
 test("wrapper: normal finished games retain replay-based analysis", () => {

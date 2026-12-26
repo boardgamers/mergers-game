@@ -11,9 +11,12 @@ export function replayStart(state: GameState): number {
 /**
  * The game as it stood after `at` log entries. Holdings show only as far as they are public now
  * (the holdings level, or all of them in a finished game), except on the viewer's own seats.
- * Tiles in hand are never shown.
+ * Tiles in hand are never shown. Cancelled games never enter this projector.
  */
 export function replayView(state: GameState, player: number | undefined, at: number): GameState {
+	if (state.cancelled === true) {
+		throw new Error("A cancelled game has no scored replay");
+	}
 	const position = positionAt(state, at);
 	const own = seatsOf(state, player);
 	const level = visibilityNow(state);

@@ -16,6 +16,9 @@ export function openSummary(
 		avatars: string[];
 	}
 ): () => void {
+	if (state.cancelled === true) {
+		return () => {};
+	}
 	const store = new ViewerStore(() => false);
 	store.appearance = look.appearance;
 	store.avatars = look.avatars;

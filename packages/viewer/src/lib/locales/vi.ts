@@ -66,6 +66,7 @@ export const vi: Catalog = {
 	"status.dispose": "{name} cần bán, đổi hoặc giữ cổ phiếu {chain}",
 	"status.buy": "{name} cần mua cổ phiếu",
 	"status.gameOver": "Kết thúc ván chơi",
+	"status.cancelled": "Ván chơi đã bị hủy",
 	"status.yourDecision": "bạn quyết định",
 	"status.announced": "Đã tuyên bố kết thúc; ván chơi kết thúc sau lượt này.",
 	"status.replay": "Xem lại: lượt {turn}",

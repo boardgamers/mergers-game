@@ -66,6 +66,7 @@ export const ptBR: Catalog = {
 	"status.dispose": "{name} deve vender, trocar ou manter ações da {chain}",
 	"status.buy": "{name} deve comprar ações",
 	"status.gameOver": "Fim de jogo",
+	"status.cancelled": "Jogo cancelado",
 	"status.yourDecision": "sua decisão",
 	"status.announced": "O fim do jogo foi anunciado; ele termina depois deste turno.",
 	"status.replay": "Replay: turno {turn}",

@@ -4,6 +4,7 @@
 import { CHAINS, type ChainId } from "./config.js";
 import { gridOf, tileLabel, type Grid, type Tile } from "./tiles.js";
 import type { GameState, LogEntry } from "./types.js";
+import { settled } from "./lifecycle.js";
 
 const chainName = (chain: ChainId) => CHAINS.find((c) => c.id === chain)!.name;
 
@@ -21,7 +22,7 @@ function count(n: number, noun: string): string {
 
 /** BGS shows these lines to everyone, so Lloyd's purchases stay vague until the end (§17.1). */
 function secretBuys(state: GameState): boolean {
-	return state.options.edition === "lloyds" && !state.ended;
+	return state.options.edition === "lloyds" && !settled(state);
 }
 
 function shareList(shares: Partial<Record<ChainId, number>>): string {

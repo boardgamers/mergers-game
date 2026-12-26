@@ -1,5 +1,13 @@
 <script lang="ts">
-	import { CHAIN_IDS, chainSize, gridOf, sharePrice, sharePurchaseLimit, type GameState } from "acquire-engine";
+	import {
+		CHAIN_IDS,
+		chainSize,
+		gridOf,
+		settled,
+		sharePrice,
+		sharePurchaseLimit,
+		type GameState,
+	} from "acquire-engine";
 	import ChainMark from "./ChainMark.svelte";
 	import { useStore } from "./store.svelte";
 
@@ -21,9 +29,9 @@
 		})
 	);
 	const safe = $derived(gridOf(state.board).safe);
-	// rules.md §17.1: Lloyd's shows the bank's stock only up to the purchase limit.
+	// rules.md §17.1: Lloyd's keeps the bank cap until a settled finish, not cancellation.
 	const bankCap = $derived(
-		state.options.edition === "lloyds" && !state.ended ? sharePurchaseLimit(state.options) : undefined
+		state.options.edition === "lloyds" && !settled(state) ? sharePurchaseLimit(state.options) : undefined
 	);
 </script>
 

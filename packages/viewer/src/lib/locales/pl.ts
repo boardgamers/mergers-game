@@ -66,6 +66,7 @@ export const pl: Catalog = {
 	"status.dispose": "{name} sprzedaje, wymienia lub zatrzymuje akcje {chain}",
 	"status.buy": "{name} kupuje akcje",
 	"status.gameOver": "Koniec gry",
+	"status.cancelled": "Gra anulowana",
 	"status.yourDecision": "twoja decyzja",
 	"status.announced": "Ogłoszono koniec gry; gra kończy się po tej turze.",
 	"status.replay": "Powtórka: tura {turn}",

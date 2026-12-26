@@ -1,4 +1,5 @@
 import type { GameState, LogEntry } from "./types.js";
+import { settled } from "./lifecycle.js";
 
 /** Setup entries describe options and turn order, not play, so they always stay visible. */
 const SETUP: LogEntry["type"][] = ["init", "optionIgnored", "turnOrder"];
@@ -8,10 +9,10 @@ const SETUP: LogEntry["type"][] = ["init", "optionIgnored", "turnOrder"];
  * sees the same window: the current turn, including a merger in progress, and the full round
  * of turns before it (one turn per seat, so four in fourHands). It always reaches back at least
  * to the start of each player's own previous turn, wherever they sit. The whole log is visible
- * when the option is off or the game is over.
+ * when the option is off or the game has settled; cancellation keeps the limited window.
  */
 export function logWindowStart(state: GameState): number {
-	if (!state.options.limitedLog || state.ended) {
+	if (!state.options.limitedLog || settled(state)) {
 		return 0;
 	}
 	let turns = 0;

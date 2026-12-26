@@ -1,7 +1,7 @@
 import { getContext } from "svelte";
 import type { PlayerAppearance } from "@boardgamers/protocol";
 import { ChatController } from "@boardgamers/protocol/chat";
-import { seatsOf, type GameState, type Move, type TurnRequest, type Tile } from "acquire-engine";
+import { seatsOf, settled, type GameState, type Move, type TurnRequest, type Tile } from "acquire-engine";
 import { movesFor } from "./decisions";
 import { langFor } from "./format";
 import { isRightToLeft, type Locale } from "./i18n";
@@ -156,8 +156,10 @@ export class ViewerStore {
 		}
 	}
 
-	/** With a limited log (rules.md §13), replay waits until the game ends and the log is whole. */
-	replayable = $derived(!this.state?.options.limitedLog || this.state.ended);
+	/** Cancelled games have no scored replay; limited logs also wait for a settled finish. */
+	replayable = $derived(
+		!!this.state && this.state.cancelled !== true && (!this.state.options.limitedLog || settled(this.state))
+	);
 
 	/** The replay range BGS shows in its controls: setup done, up to the live position. */
 	replayRange(): { start: number; end: number } {

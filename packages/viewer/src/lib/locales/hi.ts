@@ -66,6 +66,7 @@ export const hi: Catalog = {
 	"status.dispose": "{name} को {chain} के शेयर बेचने, बदलने या रखने हैं",
 	"status.buy": "{name} को शेयर खरीदने हैं",
 	"status.gameOver": "खेल समाप्त",
+	"status.cancelled": "खेल रद्द किया गया",
 	"status.yourDecision": "आपका निर्णय",
 	"status.announced": "खेल के अंत की घोषणा हो चुकी है; यह इस बारी के बाद समाप्त होगा।",
 	"status.replay": "रीप्ले: बारी {turn}",

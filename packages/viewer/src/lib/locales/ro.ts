@@ -67,6 +67,7 @@ export const ro: Catalog = {
 	"status.dispose": "{name} trebuie să vândă, să schimbe sau să păstreze acțiuni {chain}",
 	"status.buy": "{name} trebuie să cumpere acțiuni",
 	"status.gameOver": "Joc încheiat",
+	"status.cancelled": "Joc anulat",
 	"status.yourDecision": "decizia ta",
 	"status.announced": "Sfârșitul jocului a fost anunțat; jocul se încheie după această tură.",
 	"status.replay": "Reluare: tura {turn}",

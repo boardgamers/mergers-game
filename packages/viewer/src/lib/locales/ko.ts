@@ -66,6 +66,7 @@ export const ko: Catalog = {
 	"status.dispose": "{name}: {chain} 주식을 팔기, 교환하기 또는 보유하기",
 	"status.buy": "{name}: 주식을 살 차례",
 	"status.gameOver": "게임 종료",
+	"status.cancelled": "게임 취소됨",
 	"status.yourDecision": "내 결정",
 	"status.announced": "게임 종료가 선언되었습니다. 이번 턴이 끝나면 게임이 끝납니다.",
 	"status.replay": "다시 보기: {turn}턴",

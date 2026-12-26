@@ -23,9 +23,24 @@ export function replayGame(data: GameState, to: number = data.log.length): GameS
 		if (entry.type === "move" && entry.auto !== true) {
 			applyMove(state, entry.move, entry.seat);
 		} else if (entry.type === "dropped") {
-			// Older games logged early drops followed by auto-play or forfeit scoring. Their
-			// absent cancellation marker selects the legacy behavior so those saves still replay.
-			dropPlayerSeats(state, state.seatOwner[entry.seat]!, data.cancelled === true);
+			// Four hands logs one entry per seat but drops the real player once. Only entries
+			// from the cancelling drop carry the marker; older and mixed histories retain
+			// legacy auto-play on every unmarked early drop.
+			const player = state.seatOwner[entry.seat]!;
+			let end = checked + 1;
+			while (end < data.log.length) {
+				const next = data.log[end]!;
+				if (next.type !== "dropped" || state.seatOwner[next.seat] !== player) {
+					break;
+				}
+				end++;
+			}
+			const group = data.log.slice(checked, end);
+			const marked = group.some((entry) => entry.type === "dropped" && entry.cancelled === true);
+			// bf1badf persisted top-level cancellation with unmarked entries. Recognize that
+			// intermediate format only at the terminal group, never retroactively on earlier drops.
+			const previousFormat = !marked && end === data.log.length && data.cancelled === true;
+			dropPlayerSeats(state, player, marked || previousFormat, marked);
 		} else {
 			throw new Error(`Replay diverged: log entry ${checked} (${entry.type}) is not a player action`);
 		}

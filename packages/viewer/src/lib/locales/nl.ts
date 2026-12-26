@@ -66,6 +66,7 @@ export const nl: Catalog = {
 	"status.dispose": "{name} moet {chain}-aandelen verkopen, ruilen of houden",
 	"status.buy": "{name} moet aandelen kopen",
 	"status.gameOver": "Spel afgelopen",
+	"status.cancelled": "Spel geannuleerd",
 	"status.yourDecision": "jouw beslissing",
 	"status.announced": "Het einde is aangekondigd; het spel eindigt na deze beurt.",
 	"status.replay": "Herhaling: beurt {turn}",
