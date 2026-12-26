@@ -1,4 +1,16 @@
-# Acquire — 14 December 2026
+# Acquire — 26 December 2026
+
+BGS registration: `acquire`, version `1`. Release artifacts: engine `0.0.19`, viewer `0.0.28`.
+
+## Early-drop cancellation (26 December 2026)
+
+- Engine `0.0.19` cancels immediately when any player drops during setup or round 1, using the existing `round(data) = ceil(turn / seats)` definition. Cancelled states are ended with no current player, final scoring, forfeit ranking or dropped-seat auto-play. Later drops retain auto-play and forfeit settlement. Cancellation is idempotent and survives serialization and exact replay.
+- Replay accepts legacy unmarked drops, the intermediate top-level-only cancellation format, and new per-entry cancellation markers, including mixed histories and four-hands drop groups. Drops of tentative previews are rejected so uncommitted moves cannot leak. Achievements return empty and analysis creation rejects cancelled games.
+- Viewer `0.0.28` distinguishes cancellation from a settled finish throughout visibility, Lloyd's purchase/bank masking, limited logs and net-worth projections. It shows a localized Game cancelled status in all 17 catalogs, without rankings, winner, forecast, game summary or scored replay. Desktop and mobile captures were inspected.
+- `pnpm check` passed: 365 engine tests, 93 viewer tests, formatting, lint (two existing viewer warnings), TypeScript/Svelte and both builds. `pnpm test:browser` passed 68 locale/viewport combinations and 25 integration scenarios, including private holdings, Lloyd's bank caps and proof that cancelled games never enter replay. `git diff --check` passed.
+- Known separate limitations: BGS's generic analysis availability/UI needs a cancelled-source guard because finished games bypass `canLaunchAnalysisMode`; the engine rejects creation defensively. Pre-existing public-log `positionAt` reconstruction issues for masked 1962 opening holdings and Lloyd's purchases remain outside this cancellation change; cancelled games do not enter that projector.
+
+## Previous release — 14 December 2026
 
 BGS registration: `acquire`, version `1`. Release artifacts: engine `0.0.18`, viewer `0.0.27`.
 Source: <https://github.com/boardgamers/mergers-game>. The live game is public; preserve its current visibility when updating.
