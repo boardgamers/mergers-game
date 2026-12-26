@@ -28,6 +28,8 @@ export interface Scenario {
 	cash?: number[];
 	shares?: Partial<Shares>[];
 	activeSeat?: number;
+	/** Turn counter before startTurn; defaults to the first cycle (round 1). */
+	turn?: number;
 	options?: Record<string, unknown>;
 }
 
@@ -39,7 +41,7 @@ export function scenario(spec: Scenario): GameState {
 	const fourHands = spec.options?.twoPlayerMode === "fourHands";
 	const state = initGame(fourHands ? 2 : (spec.seats ?? 3), spec.options ?? {}, "scenario");
 	state.log = [];
-	state.turn = 0;
+	state.turn = spec.turn ?? 0;
 	const grid = gridOf(state.board);
 	const at = (label: string) => t(label, grid);
 	state.board = allTiles(grid).map(() => null);

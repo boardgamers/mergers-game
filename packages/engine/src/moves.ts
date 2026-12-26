@@ -16,6 +16,7 @@ import { fundingShares, purchaseCost } from "./lloyds.js";
 import { maxStockSale, sellStock } from "./stock-sale.js";
 import { maxStockSwap, swapStock } from "./stock-swap.js";
 import { sharePrice } from "./prices.js";
+import { round } from "./round.js";
 import { canAnnounce, endGame } from "./scoring.js";
 import { gridOf, parseTile, tileLabel, type Tile } from "./tiles.js";
 import { afterPlacement, endTurn, enterBuyPhase } from "./turn.js";
@@ -216,11 +217,11 @@ export function remainingPlayers(state: GameState): number {
 }
 
 /**
- * rules.md §16: drops all of a real player's seats at once. If that leaves one player or
- * none, the game ends and is scored immediately; otherwise dropped seats are played
- * automatically whenever they must act.
+ * rules.md §16: drops all of a real player's seats at once. During setup or round 1 this
+ * cancels without scoring or automatic play. Later, if that leaves one player or none, the
+ * game ends and is scored immediately; otherwise dropped seats are played automatically.
  */
-export function dropPlayerSeats(state: GameState, player: number): GameState {
+export function dropPlayerSeats(state: GameState, player: number, cancelEarly = true): GameState {
 	const seats = state.seatOwner.flatMap((owner, seat) => (owner === player ? [seat] : []));
 	if (seats.length === 0) {
 		throw new Error(`Unknown player ${player}`);
@@ -231,6 +232,14 @@ export function dropPlayerSeats(state: GameState, player: number): GameState {
 	for (const seat of seats) {
 		state.seats[seat]!.dropped = true;
 		state.log.push({ type: "dropped", seat });
+	}
+	if (cancelEarly && round(state) <= 1) {
+		state.merger = null;
+		state.pendingTile = null;
+		state.phase = "ended";
+		state.ended = true;
+		state.cancelled = true;
+		return state;
 	}
 	if (remainingPlayers(state) <= 1) {
 		abandonTurn(state);

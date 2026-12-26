@@ -255,8 +255,12 @@ test("four-hands feat attribution is original-seat based without pooling portfol
 	assert.equal(earned(state, 0).includes("three-chain-portfolio"), false);
 });
 
-test("real drop path ends four hands and excludes both dropped internal seats", () => {
-	const state = scenario({ options: { twoPlayerMode: "fourHands" }, cash: [60000, 6000, 60000, 6000] });
+test("real late drop path ends four hands and excludes both dropped internal seats", () => {
+	const state = scenario({
+		turn: 4,
+		options: { twoPlayerMode: "fourHands" },
+		cash: [60000, 6000, 60000, 6000],
+	});
 	wrapper.dropPlayer(state, 0);
 	checkInvariants(state);
 	assert.equal(state.ended, true);

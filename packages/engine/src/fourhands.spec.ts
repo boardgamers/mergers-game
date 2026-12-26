@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chainAt, checkInvariants, row, scenario, t } from "./test/helpers.js";
+import { chainAt, checkInvariants, row, scenario } from "./test/helpers.js";
 import type { GameState } from "./types.js";
 import * as wrapper from "../wrapper.js";
 
@@ -148,6 +148,7 @@ test("§15 fourHands: equal richest seats share the victory", () => {
 
 test("§16 fourHands: a dropping player loses both seats; one player is left, so the game ends", () => {
 	const state = scenario({
+		turn: 4,
 		board: chainAt("tower", ["1A", "2A"]),
 		hands: [["9G"], ["9I"], ["11I"], ["12G"]],
 		activeSeat: 1,

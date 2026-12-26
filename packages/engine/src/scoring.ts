@@ -75,6 +75,9 @@ function hasDropped(state: GameState, player: number): boolean {
  * rules.md §16: players who dropped rank below everyone who did not, sharing the next rank.
  */
 export function playerRankings(state: GameState): number[] {
+	if (state.cancelled === true) {
+		return Array(state.players).fill(1);
+	}
 	const values = playerValues(state);
 	const players = values.map((_, player) => player);
 	const stayed = players.filter((player) => !hasDropped(state, player));
@@ -92,6 +95,9 @@ export function playerRankings(state: GameState): number[] {
  * per-chain holdings, so the cash and share-count levels keep 0 too.
  */
 export function playerScores(state: GameState): number[] {
+	if (state.cancelled === true) {
+		return Array(state.players).fill(0);
+	}
 	if (!state.ended && !state.options.publicHoldings) {
 		return Array.from({ length: state.players }, () => 0);
 	}

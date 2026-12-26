@@ -115,11 +115,17 @@ export function achievementDefinitions(): AchievementManifest {
 }
 
 /** Pure projection of the complete serialized engine state, never a stripped/private view.
- * BGS owns account/bot eligibility and platform-only cancellation/analysis/practice metadata.
- * No new state or counters: committed events are already persisted even with limitedLog.
+ * BGS owns account/bot eligibility and platform-only analysis/practice metadata. Cancelled
+ * games have no settled result, so they never earn achievements, including after replay.
  */
 export function achievements(data: GameState): SeatAchievements[] {
-	if (!data.ended || data.phase !== "ended" || data.tentative || data.seed.startsWith("acquire-tutorial-")) {
+	if (
+		!data.ended ||
+		data.cancelled === true ||
+		data.phase !== "ended" ||
+		data.tentative ||
+		data.seed.startsWith("acquire-tutorial-")
+	) {
 		return [];
 	}
 	// These are not native Acquire fields; fail closed if a host supplies explicit markers.

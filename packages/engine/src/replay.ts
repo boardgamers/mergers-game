@@ -23,7 +23,9 @@ export function replayGame(data: GameState, to: number = data.log.length): GameS
 		if (entry.type === "move" && entry.auto !== true) {
 			applyMove(state, entry.move, entry.seat);
 		} else if (entry.type === "dropped") {
-			dropPlayerSeats(state, state.seatOwner[entry.seat]!);
+			// Older games logged early drops followed by auto-play or forfeit scoring. Their
+			// absent cancellation marker selects the legacy behavior so those saves still replay.
+			dropPlayerSeats(state, state.seatOwner[entry.seat]!, data.cancelled === true);
 		} else {
 			throw new Error(`Replay diverged: log entry ${checked} (${entry.type}) is not a player action`);
 		}

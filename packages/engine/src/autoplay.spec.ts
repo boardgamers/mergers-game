@@ -17,6 +17,14 @@ function play(state: GameState, seat: number, move: unknown): GameState {
 	return state;
 }
 
+function playTurn(state: GameState): void {
+	const turn = state.turn;
+	do {
+		const moves = legalMoves(state).filter((move) => move.type !== "announce");
+		wrapper.move(state, moves[0]!, wrapper.currentPlayer(state)!);
+	} while (!state.ended && state.turn === turn);
+}
+
 function autoMoves(state: GameState): { seat: number; move: unknown }[] {
 	return state.log
 		.filter((e): e is Extract<LogEntry, { type: "move" }> => e.type === "move" && e.auto === true)
@@ -25,6 +33,7 @@ function autoMoves(state: GameState): { seat: number; move: unknown }[] {
 
 test("§16 a dropped player's turn is played automatically: first playable tile in board order, buy nothing", () => {
 	const state = scenario({
+		turn: 3,
 		board: chainAt("tower", ["1A", "2A"]),
 		hands: [["9G"], ["12I", "3I", "5E"], ["11G"]],
 		activeSeat: 1,
@@ -43,7 +52,7 @@ test("§16 a dropped player's turn is played automatically: first playable tile 
 });
 
 test("§16 a dropped player is only played for when it is their decision", () => {
-	const state = scenario({ hands: [["9G"], ["9I"], ["11G"]] });
+	const state = scenario({ turn: 3, hands: [["9G"], ["9I"], ["11G"]] });
 	wrapper.dropPlayer(state, 2);
 	assert.equal(autoMoves(state).length, 0);
 	assert.equal(currentSeat(state), 0);
@@ -55,6 +64,7 @@ test("§16 a dropped player is only played for when it is their decision", () =>
 
 test("§16 a dropped founder names the first available chain in config order", () => {
 	const state = scenario({
+		turn: 3,
 		board: { ...chainAt("tower", ["1A", "2A"]), "9F": "loose" },
 		hands: [["12I"], ["9G"], ["11G"]],
 		activeSeat: 1,
@@ -71,7 +81,7 @@ test("§16 a dropped mergermaker picks the first tied survivor and orders tied d
 		...chainAt("imperial", ["5F", "5G"]),
 		...chainAt("tower", ["5C", "5D"]),
 	};
-	const state = scenario({ board, hands: [["9I"], ["5E"], ["11G"]], activeSeat: 1 });
+	const state = scenario({ turn: 3, board, hands: [["9I"], ["5E"], ["11G"]], activeSeat: 1 });
 	wrapper.dropPlayer(state, 1);
 	const plan = state.log.find((e) => e.type === "mergerPlan");
 	assert.deepEqual(plan, { type: "mergerPlan", survivor: "tower", defunct: ["luxor", "festival", "imperial"] });
@@ -80,7 +90,12 @@ test("§16 a dropped mergermaker picks the first tied survivor and orders tied d
 
 test("§16 a dropped holder who is not the active player holds all defunct stock mid-merger", () => {
 	const board = { ...chainAt("tower", ["1A", "2A", "3A"]), ...chainAt("luxor", ["5A", "6A"]) };
-	const state = scenario({ board, hands: [["4A"], ["9I"], ["11G"]], shares: [{}, { luxor: 2 }, { luxor: 3 }] });
+	const state = scenario({
+		turn: 3,
+		board,
+		hands: [["4A"], ["9I"], ["11G"]],
+		shares: [{}, { luxor: 2 }, { luxor: 3 }],
+	});
 	wrapper.dropPlayer(state, 2);
 	play(state, 0, place("4A"));
 	assert.equal(currentSeat(state), 1);
@@ -93,7 +108,12 @@ test("§16 a dropped holder who is not the active player holds all defunct stock
 
 test("§16 a player who drops while they must dispose is played for immediately", () => {
 	const board = { ...chainAt("tower", ["1A", "2A", "3A"]), ...chainAt("luxor", ["5A", "6A"]) };
-	const state = scenario({ board, hands: [["4A"], ["9I"], ["11G"]], shares: [{}, { luxor: 2 }, { luxor: 3 }] });
+	const state = scenario({
+		turn: 3,
+		board,
+		hands: [["4A"], ["9I"], ["11G"]],
+		shares: [{}, { luxor: 2 }, { luxor: 3 }],
+	});
 	play(state, 0, place("4A"));
 	assert.equal(currentSeat(state), 1);
 	wrapper.dropPlayer(state, 1);
@@ -102,7 +122,12 @@ test("§16 a player who drops while they must dispose is played for immediately"
 });
 
 test("§16 a dropped player never announces the end", () => {
-	const state = scenario({ board: chainAt("tower", row("A", 1, 11)), hands: [["9G"], [], ["11G"]], activeSeat: 1 });
+	const state = scenario({
+		turn: 3,
+		board: chainAt("tower", row("A", 1, 11)),
+		hands: [["9G"], [], ["11G"]],
+		activeSeat: 1,
+	});
 	assert.equal(state.phase, "place", "an announcement point");
 	wrapper.dropPlayer(state, 1);
 	assert.deepEqual(autoMoves(state), [
@@ -114,7 +139,7 @@ test("§16 a dropped player never announces the end", () => {
 });
 
 test("§16 dropping is idempotent and has no effect after the game ends", () => {
-	const state = scenario({ board: chainAt("tower", row("A", 1, 11)), hands: [["9G"], ["9I"], ["11G"]] });
+	const state = scenario({ turn: 3, board: chainAt("tower", row("A", 1, 11)), hands: [["9G"], ["9I"], ["11G"]] });
 	wrapper.dropPlayer(state, 2);
 	const once = structuredClone(state);
 	wrapper.dropPlayer(state, 2);
@@ -131,6 +156,7 @@ test("§16 dropping is idempotent and has no effect after the game ends", () => 
 
 test("§16 when a drop leaves one player, the game ends and is scored immediately", () => {
 	const state = scenario({
+		turn: 3,
 		board: chainAt("tower", row("A", 1, 5)),
 		hands: [["9G"], ["9I"], ["11G"]],
 		shares: [{ tower: 2 }, { tower: 5 }, { tower: 1 }],
@@ -158,6 +184,7 @@ test("§16 a drop that leaves one player ends the game mid-merger; the merger is
 	const board = { ...chainAt("tower", ["1A", "2A", "3A"]), ...chainAt("luxor", ["5A", "6A"]) };
 	const state = scenario({
 		seats: 2,
+		turn: 2,
 		board,
 		hands: [["4A"], ["12I"]],
 		shares: [{}, { luxor: 2 }],
@@ -179,6 +206,7 @@ test("§16 a drop that leaves one player ends the game mid-merger; the merger is
 
 test("§16 a dropped player ranks below every remaining player even with the most cash", () => {
 	const state = scenario({
+		turn: 3,
 		board: chainAt("tower", row("A", 1, 11)),
 		hands: [["9G"], ["9I"], ["11G"]],
 		cash: [3000, 50000, 2000],
@@ -195,6 +223,7 @@ test("§16 a dropped player ranks below every remaining player even with the mos
 test("§16 several dropped players share the rank below the remaining players", () => {
 	const state = scenario({
 		seats: 4,
+		turn: 4,
 		board: chainAt("tower", row("A", 1, 11)),
 		hands: [["9G"], ["9I"], ["11G"], ["12G"]],
 		cash: [3000, 9000, 2000, 8000],
@@ -210,6 +239,7 @@ test("§16 several dropped players share the rank below the remaining players", 
 test("§15/§16 teamPlay: teams are ranked by combined cash, and a dropped teammate still ranks last", () => {
 	const state = scenario({
 		seats: 4,
+		turn: 4,
 		board: chainAt("tower", row("A", 1, 11)),
 		hands: [["9G"], ["9I"], ["11G"], ["12G"]],
 		cash: [3000, 2000, 4000, 9000],
@@ -243,6 +273,11 @@ test("§16 auto-play between two remaining players stays far inside the 10-secon
 				action();
 				slowest = Math.max(slowest, performance.now() - started);
 			};
+			for (let turn = 0; turn < state.seats.length; turn++) {
+				const before = performance.now();
+				playTurn(state);
+				slowest = Math.max(slowest, performance.now() - before);
+			}
 			for (let player = 2; player < players; player++) {
 				time(() => wrapper.dropPlayer(state, player));
 			}
@@ -263,6 +298,9 @@ test("§16 players dropping at random points never deadlock and keep every invar
 	for (let players = 2; players <= 6; players++) {
 		for (const options of OPTION_SETS) {
 			const state = initGame(players, options, `random-drop-${players}-${JSON.stringify(options)}`);
+			for (let turn = 0; turn < state.seats.length && !state.ended; turn++) {
+				playTurn(state);
+			}
 			let step = 0;
 			while (!state.ended) {
 				step++;

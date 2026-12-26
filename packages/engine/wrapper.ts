@@ -4,6 +4,7 @@ import { applyTurnRequest, earnedTimeIncrements, isTurnRequest } from "./src/tur
 import { visibleLog } from "./src/limited-log.js";
 import { applyMove, currentSeat, dropPlayerSeats } from "./src/moves.js";
 import { replayGame } from "./src/replay.js";
+import { round } from "./src/round.js";
 import { playerRankings, playerScores } from "./src/scoring.js";
 import { initGame } from "./src/setup.js";
 import { simpleLineAt } from "./src/simple.js";
@@ -52,6 +53,10 @@ export function moveAI(data: GameState, player: number): GameState {
 
 export function ended(data: GameState): boolean {
 	return data.ended;
+}
+
+export function cancelled(data: GameState): boolean {
+	return data.cancelled === true;
 }
 
 export function scores(data: GameState): number[] {
@@ -209,13 +214,23 @@ export function setPlayerMetaData(data: GameState, player: number, metaData: { n
 	return data;
 }
 
-export function round(data: GameState): number {
-	return Math.ceil(data.turn / data.seats.length);
-}
+export { round };
 
 /** BGS undo (games against bots) and analysis: `to` is a log length at a move boundary. */
 export function replay(data: GameState, options?: { to?: number }): GameState {
 	return replayGame(data, options?.to);
+}
+
+/** Ongoing analysis stays off because Acquire has hidden hands, holdings and future draws. */
+export function canLaunchAnalysisMode(data: GameState): boolean {
+	return data.ended && !cancelled(data);
+}
+
+export function createAnalysis(data: GameState, options: { to: number; sourceEnded: boolean }): GameState {
+	if (cancelled(data)) {
+		throw new Error("A cancelled game cannot be analysed");
+	}
+	return replay(data, { to: options.to });
 }
 
 /** Private previews do not save history, send notifications or award clock increments. */

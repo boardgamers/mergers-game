@@ -64,13 +64,15 @@ function simulate(players: number, options: Record<string, unknown>, seed: strin
 	let actions = 0;
 	while (!wrapper.ended(state)) {
 		assert.ok(actions++ < MOVE_LIMIT, `§14.8 ${seed} did not finish`);
-		if (drops && random() < 0.01) {
+		// This simulation covers late-drop auto-play; cancellation.spec.ts covers round 1.
+		if (drops && wrapper.round(state) > 1 && random() < 0.01) {
 			const candidates = Array.from({ length: players }, (_, p) => p).filter((p) =>
 				state.seatOwner.some((owner, seat) => owner === p && !state.seats[seat]!.dropped)
 			);
 			const before = remainingPlayers(state);
 			wrapper.dropPlayer(state, candidates[Math.floor(random() * candidates.length)]!);
-			assert.equal(state.ended, before - 1 <= 1, "§16 the game ends exactly when one player or none remains");
+			assert.equal(wrapper.cancelled(state), false);
+			assert.equal(state.ended, before - 1 <= 1, "§16 a late game ends when one player or none remains");
 		} else {
 			const player = wrapper.currentPlayer(state);
 			assert.notEqual(player, undefined, "an unfinished game always has a player to act");

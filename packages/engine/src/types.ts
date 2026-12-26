@@ -138,4 +138,6 @@ export interface GameState {
 	turn: number;
 	log: LogEntry[];
 	ended: boolean;
+	/** Set only by an early drop; absent in games created before early-drop cancellation. */
+	cancelled?: true;
 }

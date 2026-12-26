@@ -475,9 +475,13 @@ players) is ignored, and the game log records that it was ignored. The default
 
 ## 16. Dropped Players
 
-**[DECISION]** When a player drops out (quits or runs out of time), the game continues
-and the engine plays for them automatically. The dropped player's seat keeps its tiles,
-stock and cash and is scored normally. For every decision it uses these defaults:
+**[DECISION]** When a player drops out during setup or round 1 (the first turn cycle,
+using `ceil(turn / seat count) <= 1`), the game is cancelled immediately. It ends without
+final scoring, a forfeit win, or automatic play for the dropped seat. Cancellation is
+stored in the game state, repeated drops have no further effect, and replay preserves it.
+After round 1, the game continues and the engine plays for the dropped player automatically.
+The dropped player's seat keeps its tiles, stock and cash and is scored normally. For every
+decision it uses these defaults:
 
 | Decision | Default |
 |---|---|
@@ -489,8 +493,8 @@ stock and cash and is scored normally. For every decision it uses these defaults
 | Buy stock | Buy nothing. |
 | Announce the end | Never. |
 
-**[DECISION]** Auto-play applies only while two or more players remain who have not
-dropped. As soon as a drop leaves one or none, the game ends at once, even in the middle
+**[DECISION]** After round 1, auto-play applies only while two or more players remain who
+have not dropped. As soon as a later drop leaves one or none, the game ends at once, even in the middle
 of a turn or a merger, and is scored as usual (§11.2). An unfinished merger is abandoned:
 bonuses already paid stand, chains not yet taken over are scored as active chains, and
 bank tiles still waiting to be placed (§12.1.4) are removed from the game. With two

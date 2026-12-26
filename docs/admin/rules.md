@@ -299,4 +299,4 @@ never other players' tiles, hidden holdings or the tiles still to be drawn. With
 bots remember earlier trades the way a player might, some better than others, and big trades
 stick longer.
 
-If a player leaves, the game plays on for them with safe defaults: it places their first playable tile, holds their stock in mergers, buys nothing and never announces the end. They are ranked below every player who stayed. When only one player is left, the game ends at once.
+If a player leaves during setup or the first round of turns, the game is cancelled immediately: there is no final scoring, forfeit win or automatic play for the departed seat. After the first round, the game plays on for them with safe defaults: it places their first playable tile, holds their stock in mergers, buys nothing and never announces the end. They are ranked below every player who stayed. When only one player is left, the game ends at once.

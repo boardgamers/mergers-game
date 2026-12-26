@@ -358,6 +358,7 @@ test("§15 twoTiles with §12: bank tiles are placed between the two tiles", () 
 
 test("§15 twoTiles with §16: a dropped seat places its first two playable tiles", () => {
 	const state = scenario({
+		turn: 3,
 		hands: [["5E", "9I", "1A"], ["12C"], ["12E"]],
 		poolOnly: true,
 		options: TWO_TILES,

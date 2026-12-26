@@ -62,15 +62,16 @@ and [release verification](release-check.md#achievement-artwork-activation-14-no
 - Optional methods use the official `@boardgamers/protocol@0.11.0/engine` types.
   Tests validate the manifest and results with the published `/achievements` schemas.
 - Input is the complete serialized `GameState` object, not a JSON string or stripped
-  viewer state. Extraction is pure and deterministic. No new saved fields, normalized
-  options, counters or replay formats are introduced.
+  viewer state. Extraction is pure and deterministic. No normalized options or counters
+  are introduced; the optional native `cancelled` marker is persisted only on an early drop.
 - `ended`, phase `ended`, a `gameEnd` event and a terminal `result` event are required.
   Tentative drafts and the actual tutorial seed prefix `acquire-tutorial-` are excluded.
-  Explicit host boolean markers `cancelled`, `canceled`, `analysis`, `practice`, or
-  `tutorial` also suppress results defensively; these are not native Acquire fields.
-- The engine has no native cancelled state or persisted platform analysis/practice flag.
-  **The platform must gate cancelled, analysis, practice and ineligible-account runs.**
-  Replaying a finished game alone cannot distinguish a real finish from platform analysis.
+  Native early-drop cancellation returns no results, including after replay. Explicit host
+  boolean markers `cancelled`, `canceled`, `analysis`, `practice`, or `tutorial` also
+  suppress results defensively.
+- The engine has no persisted platform analysis/practice flag.
+  **The platform must gate analysis, practice and ineligible-account runs.** Replaying a
+  finished game alone cannot distinguish a real finish from platform analysis.
 - Use actual `playerRankings()` after settlement, not the logged result's ranks (the log
   is written before `ended` becomes true, which matters for team rankings). Shared first
   places are `win`, not `draw`, per rules §11.2.4. Team scores combine alternating seats;
@@ -80,7 +81,8 @@ and [release verification](release-check.md#achievement-artwork-activation-14-no
   Dropped seats earn no feats, including any from later automatic play. BGS remains
   responsible for mapping original seats to eligible accounts and excluding bots.
 - Non-winning feats are independent of victory. Normal announced, automatic-condition,
-  stalled and dropped-player endings are settled finishes, not cancellation.
+  stalled and post-round-1 dropped-player endings are settled finishes, not cancellation.
+  A drop during setup or round 1 is cancelled and earns nothing.
 - Foundings, mergers and disposals are counted only from existing committed engine events.
   `byBank` excludes bank-created mergers. Final sales supply exact pre-liquidation
   holdings; inactive worthless shares do not qualify. These events are retained in the
